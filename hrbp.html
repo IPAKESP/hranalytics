@@ -1,83 +1,105 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Under Development</title>
-<link rel="icon" type="image/png" href="logo.png"><link rel="apple-touch-icon" href="logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Work in progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef4fd;--sf:#fff;--sf2:#f4f8fe;--bd:#d3e0f5;--tx:#0f2347;--mu:#5a6f94;--pr:#2563eb;--pd:#1e3a8a;--pl:#dbeafe;--warm:240,163,94;--font:Figtree,"Segoe UI",system-ui,sans-serif;color-scheme:light}
-[data-theme=dark]{--bg:#0b1220;--sf:#131d33;--sf2:#18243e;--bd:#25365a;--tx:#e3ecfb;--mu:#8fa6cc;--pr:#60a5fa;--pd:#bfdbfe;--pl:#1e3052;color-scheme:dark}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--sf:#131d33;--sf2:#18243e;--bd:#25365a;--tx:#e3ecfb;--mu:#8fa6cc;--pr:#60a5fa;--pd:#bfdbfe;--pl:#1e3052;color-scheme:dark}}
-*{box-sizing:border-box;margin:0}
-body{font-family:var(--font);background:var(--bg);color:var(--tx);font-size:14px;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
-:focus-visible{outline:3px solid var(--pr);outline-offset:2px;border-radius:6px}
-header{position:sticky;top:0;z-index:20;background:var(--sf);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;padding:8px 20px;flex-wrap:wrap}
-img.logo{height:40px;max-width:170px;object-fit:contain;display:block}
-.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#2563eb,#93c5fd);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
-h1{font-size:16px;font-weight:800;letter-spacing:-.01em}.sub{color:var(--mu);font-size:12px}.sp{flex:1}
-.nav{display:flex;gap:6px;flex-wrap:wrap}
-.nl{text-decoration:none;color:var(--tx);border:1px solid var(--bd);background:var(--sf2);padding:7px 15px;border-radius:99px;font:600 13px var(--font);transition:transform .15s,border-color .2s}
-.nl:hover{border-color:var(--pr);transform:translateY(-1px)}
-.nl.on{background:var(--pr);border-color:var(--pr);color:#fff}[data-theme=dark] .nl.on{color:#0b1220}
-main{flex:1;display:grid;place-items:center;padding:24px 16px 60px}
-.card{width:100%;max-width:520px;text-align:center;background:var(--sf);border:1px solid var(--bd);border-radius:22px;padding:36px 28px 30px;box-shadow:0 1px 2px rgba(30,58,138,.06),0 10px 30px rgba(30,58,138,.08)}
+:root{
+  --bg:#F4F7F5; --surface:#FFFFFF; --ink:#10231B; --muted:#5B6B64; --line:#DCE5E0; --accent:#0F7B4F;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0C1512; --surface:#13201A; --ink:#E8F1EC; --muted:#8FA399; --line:#233229; --accent:#2BBF84;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0C1512; --surface:#13201A; --ink:#E8F1EC; --muted:#8FA399; --line:#233229; --accent:#2BBF84;
+}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  display:flex; align-items:center; justify-content:center; padding:24px;
+  -webkit-font-smoothing:antialiased;
+}
+main{
+  width:100%; max-width:440px; text-align:center;
+  background:var(--surface); border:1px solid var(--line); border-radius:20px;
+  padding:40px 32px 40px;
+}
 
-/* animated icon: gears + spark */
-.ico{position:relative;width:150px;height:130px;margin:0 auto 18px}
-.ico .halo{position:absolute;inset:6px 14px;border-radius:50%;background:radial-gradient(circle,rgba(37,99,235,.20),transparent 70%);animation:pulse 2.4s ease-in-out infinite}
-.ico svg{position:absolute;fill:var(--pr)}
-.g1{width:84px;height:84px;left:10px;top:30px;animation:spin 6s linear infinite}
-.g2{width:56px;height:56px;right:8px;top:8px;fill:#f0a35e!important;animation:spin 4s linear infinite reverse}
-.ico .dot{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--pr);opacity:0;animation:spark 2.4s ease-out infinite}
-.d1{left:100px;top:72px}.d2{left:116px;top:96px;animation-delay:.8s!important;background:#f0a35e!important}.d3{left:92px;top:104px;animation-delay:1.6s!important}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.12);opacity:.6}}
-@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-18px) scale(1.2)}}
+/* ---- 5-ply corrugated board, layers assemble / separate ---- */
+@property --gap{syntax:"<length>";inherits:true;initial-value:14px}
 
-h2{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
-p{color:var(--mu);font-size:13.5px;line-height:1.6;max-width:400px;margin:0 auto}
-.badge{display:inline-flex;align-items:center;gap:7px;margin-top:16px;padding:5px 13px;border-radius:99px;background:rgba(var(--warm),.18);border:1px solid rgba(var(--warm),.5);font:700 12px var(--font);color:#b45309}
-[data-theme=dark] .badge{color:#f0a35e}
-.badge i{width:8px;height:8px;border-radius:50%;background:#f0a35e;animation:blink 1.2s infinite}
-@keyframes blink{50%{opacity:.25}}
+.scene{width:240px;height:240px;margin:0 auto 12px;perspective:900px;
+  display:flex;align-items:center;justify-content:center;position:relative}
+.bob{transform-style:preserve-3d;animation:bob 4s ease-in-out infinite}
+.stack{
+  --gap:14px; --size:130px;
+  position:relative;width:var(--size);height:var(--size);
+  transform-style:preserve-3d;
+  transform:rotateX(62deg) rotateZ(-38deg);
+  animation:explode 4s ease-in-out infinite;
+}
+.layer{
+  position:absolute;inset:0;border-radius:6px;background:var(--c);
+  transform:translateZ(calc(var(--i) * var(--gap)));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 70%,#000);
+}
+.layer:nth-child(1){--i:0;--c:#0A3D2B}
+.layer:nth-child(2){--i:1;--c:#116040}
+.layer:nth-child(3){--i:2;--c:#198A58}
+.layer:nth-child(4){--i:3;--c:#3FB580}
+.layer:nth-child(5){--i:4;--c:#8DDDB4}
 
-.prog{margin:22px auto 0;max-width:360px}
-.pt{height:10px;border-radius:99px;background:var(--pl);overflow:hidden}
-.pt i{display:block;height:100%;width:65%;border-radius:99px;background:linear-gradient(90deg,#93b4f5,#2563eb,#93b4f5);background-size:200% 100%;animation:fl 1.8s linear infinite}
-@keyframes fl{to{background-position:-200% 0}}
-.pl{display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;font-weight:600;color:var(--mu)}
+.shadow{position:absolute;bottom:16px;left:50%;width:150px;height:18px;margin-left:-75px;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 24%,transparent),transparent);
+  animation:shadow 4s ease-in-out infinite}
 
-.btn{display:inline-block;margin-top:24px;text-decoration:none;border:1px solid var(--pr);background:var(--pr);color:#fff;padding:9px 20px;border-radius:12px;font:700 13px var(--font);transition:transform .15s,box-shadow .2s}
-[data-theme=dark] .btn{color:#0b1220}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,99,235,.3)}.btn:active{transform:scale(.95)}
+@keyframes explode{
+  0%,18%,100%{--gap:5px}
+  50%,70%{--gap:30px}
+}
+@keyframes bob{0%,100%{transform:translateY(6px)}50%{transform:translateY(-8px)}}
+@keyframes shadow{0%,100%{transform:scale(.85);opacity:.9}50%{transform:scale(1.1);opacity:.5}}
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style></head><body>
-<header>
-<img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'HR'}))">
-<div><h1>HR Analytics Dashboard</h1><div class="sub" id="st">Live from Google Sheet</div></div><div class="sp"></div>
-<nav class="nav"><a class="nl" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav>
-</header>
-
-<main>
-<section class="card" aria-labelledby="t">
- <div class="ico" aria-hidden="true">
-  <div class="halo"></div>
-  <!-- big gear -->
-  <svg class="g1" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.07.63-.07.94s.03.63.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
-  <!-- small gear -->
-  <svg class="g2" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.07.63-.07.94s.03.63.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.38 1.04.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
-  <span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span>
- </div>
- <h2 id="t">This page is under development</h2>
- <p>We are building this section right now. It will be available here soon.</p>
- <div class="badge"><i></i>Work in progress</div>
- <div class="prog" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100" aria-label="Development progress">
-  <div class="pt"><i></i></div>
-  <div class="pl"><span>Progress</span><span>65%</span></div>
- </div>
- <a class="btn" href="index.html">Back to Home</a>
-</section>
+h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 10px}
+p{margin:0 auto;max-width:34ch;font-size:15.5px;line-height:1.6;color:var(--muted)}
+.bar{height:4px;border-radius:4px;background:var(--line);margin:32px 0 0;overflow:hidden}
+.bar span{display:block;height:100%;width:40%;border-radius:4px;background:var(--accent);
+  animation:slide 1.6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){
+  .stack,.bob,.shadow,.bar span{animation-duration:30s}
+}
+</style>
+</head>
+<body>
+<main role="status" aria-live="polite">
+  <div class="scene" aria-hidden="true">
+    <div class="bob">
+      <div class="stack">
+        <div class="layer"></div>
+        <div class="layer"></div>
+        <div class="layer"></div>
+        <div class="layer"></div>
+        <div class="layer"></div>
+      </div>
+    </div>
+    <div class="shadow"></div>
+  </div>
+  <h1>Work in progress</h1>
+  <p>This page will be live soon.</p>
+  <div class="bar" aria-hidden="true"><span></span></div>
 </main>
-<script>$=s=>document.querySelector(s);const tm=()=>{$('#st').textContent='Live from Google Sheet · updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})};tm();setInterval(tm,1000);
-try{const t=localStorage.getItem('hr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-</body></html>
+</body>
+</html>
