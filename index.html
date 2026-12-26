@@ -194,7 +194,7 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 </div></div>
 
 <script>
-const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vS3Rdy0oNaX5a-Hl4AfdyfjaIltcSajfzaS29XIAbDdC7XR7gh4Wzcjs_1L3Y4kuIMRX3zw4GYghj7O/pub?gid=',CSV=['1787221250','1382503210'].map(g=>SHEET+g+'&single=true&output=csv');
+const CSV=['https://docs.google.com/spreadsheets/d/e/2PACX-1vS3Rdy0oNaX5a-Hl4AfdyfjaIltcSajfzaS29XIAbDdC7XR7gh4Wzcjs_1L3Y4kuIMRX3zw4GYghj7O/pub?output=csv'];
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],$=s=>document.querySelector(s);
 const PAL=['#2e9e5b','#6cc78f','#14532d','#a7e3bd','#1f7a45','#4fb67a','#0e3b22','#8fd5aa','#3aa76d','#c9f0d6'];
 let RAW=[],S={open:false,all:false,co:'All',type:'All',y:0,m:'latest',dept:'All',sec:'All',q:'',sk:'otc',sd:-1},CH={};
@@ -214,8 +214,8 @@ function ingest(texts){
   t.slice(1).forEach(r=>{
    const g=(...names)=>{for(const k of names){const i=h.indexOf(k.toLowerCase());if(i>=0)return r[i]??''}};
    const co=tx(g('Company')),department=tx(g('Department'));if(!co||!department)return;
-   const id=tx(g('Employee Id'));if(id&&seen.has(id))return;if(id)seen.add(id);
-   const p=h.includes('month')?mon(g('Month')):fixed;if(!p)return;
+   const p=h.includes('month')||h.includes('months')?mon(g('Month','Months')):fixed;if(!p)return;
+   const id=tx(g('Employee Id')),uk=id+'|'+p.y+'|'+p.m;if(id&&seen.has(uk))return;if(id)seen.add(uk);
    // the second tab has no Section column: its Department matches a Section in the first tab
    const sec=tx(g('Section'))||department,dept=g('Section')!==undefined?department:(secDept[sec.toLowerCase()]||department);
    if(g('Section')!==undefined)secDept[sec.toLowerCase()]??=department;
@@ -227,7 +227,7 @@ function ingest(texts){
    const j=tx(g('Date of Joining')).match(/^\d+-([A-Za-z]{3})-(\d{2,4})/),jp=j?mon(j[1]+' '+j[2]):null;
    d.Joiners=jp&&jp.m==p.m&&jp.y==p.y?1:0;
    const lc=tx(g('Geo Location','Location')).toLowerCase(),loc=lc?lc.replace(/\b\w/g,c=>c.toUpperCase()):'Not specified';
-   RAW.push({loc,co,dept,sec,type:n==1?'Third Party':tx(g('Employee Type'))||'Not specified',m:p.m,y:p.y,key:p.y*12+p.m,d})})});
+   RAW.push({loc,co,dept,sec,type:tx(g('Employment Type','Employement Type','Employee Type'))||'Not specified',m:p.m,y:p.y,key:p.y*12+p.m,d})})});
  if(!RAW.length)throw new Error('No employee rows were found.');
  S.y=Math.max(...RAW.map(r=>r.y));
 }
