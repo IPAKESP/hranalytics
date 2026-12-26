@@ -152,8 +152,8 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 .kg .k.hero{grid-column:span 3;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center}
 .kg .k.hero>.ic{display:none}.kg .k.hero>.l,.kg .k.hero>.v,.kg .k.hero>.d{grid-column:1}.kg .k.hero>.d{white-space:normal}
 .lc{grid-column:2;grid-row:1/4;display:flex;gap:6px;align-items:stretch}
-.lc>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:82px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff}
-.lc svg{width:28px;height:28px;fill:currentColor}.lc b{font-size:16px}.lc span{font-size:10.5px;font-weight:600}
+.lc>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:104px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.16);color:#fff}
+.lc small{display:flex;justify-content:space-between;gap:8px;width:100%;font-size:10.5px;line-height:1.35}.lc small i,.lc small em{font-style:normal}.lc small em{font-weight:800}.lc b{font-size:16px}.lc span{font-size:10.5px;font-weight:600}
 @media(max-width:1200px){.kg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.kg .k.hero{grid-column:span 2;display:block}.lc{margin-top:6px;flex-wrap:wrap}.lc>div{flex:1}}
 </style></head><body>
@@ -289,13 +289,9 @@ function filters(){
 function months(tr){
  $('#mm').innerHTML='<span class="mlab">Month</span>'+MN.map((m,i)=>`<button class="mp ${tr[i]?'':'no'} ${S.m==i||(S.m=='latest'&&i==curM(tr))?'on':''}" data-m="${i}" data-tip="${mtip(tr,i)}">${m}</button>`).join('')+`<button class="mp ${S.m=='ytd'?'on':''}" data-m="ytd" data-tip="All months of ${S.y} combined">Full year</button>`}
 function curM(tr){if(S.m=='latest'||S.m=='ytd'){for(let i=11;i>=0;i--)if(tr[i])return i;return 0}return S.m}
-const LI={
-Karachi:'<path d="M2 21h20v1.5H2zM4 19h16v1.5H4zM6 12h12v6.5h-4v-2.8a2 2 0 0 0-4 0v2.8H6zM6.5 11C6.5 7 9.5 5.6 12 4.2c2.5 1.4 5.5 2.8 5.5 6.8zM11.6 1.5h.8v3h-.8z"/>',
-Lahore:'<path d="M4 22.5l2.5-3h11l2.5 3zM7 19l3.2-3.5h3.6L17 19zM10.6 15l.6-9h1.6l.6 9zM9.8 6h4.4v1.2H9.8zM10.5 5.4c0-1.6.7-2.200 1.5-2.900.800.700 1.5 1.3 1.5 2.900zM11.7.8h.6v2h-.6z"/>',
-Sheikhupura:'<path d="M3 21.5h18V23H3zM9 21l1.3-13h3.4L15 21zM8.6 6.800h6.800V8H8.600zM9.800 6.300V4h1v2.300zM13.200 6.300V4h1v2.300zM9.400 4.200C9.800 2.600 11 2 12 1c1 1 2.200 1.6 2.600 3.200z"/>'};
-function locTiles(rs){const lk=Math.max(...rs.map(r=>r.key)),h=rs.filter(r=>r.key===lk),main=Object.keys(LI);
+function locTiles(rs){const lk=Math.max(...rs.map(r=>r.key)),h=rs.filter(r=>r.key===lk),main=['Karachi','Lahore','Sheikhupura'];
  return '<div class="lc">'+[...main,...[...new Set(h.map(r=>r.loc))].filter(x=>!main.includes(x)).sort()].map(n=>{const v=h.filter(r=>r.loc==n),t={};v.forEach(r=>t[r.type]=(t[r.type]||0)+1);
-  return `<div data-tip="${n}: ${fN(v.length)}&#10;${Object.entries(t).map(([a,c])=>a+' '+fN(c)).join('&#10;')}"><svg viewBox="0 0 24 24" aria-hidden="true">${LI[n]||'<path d="'+IC.pin+'"/>'}</svg><b>${fN(v.length)}</b><span>${n}</span></div>`}).join('')+'</div>'}
+  return `<div data-tip="${n}: ${fN(v.length)}&#10;${Object.entries(t).map(([a,c])=>a+' '+fN(c)).join('&#10;')}"><b>${fN(v.length)}</b><span>${n}</span>${Object.entries(t).map(([a,c])=>`<small><i>${a}</i><em>${fN(c)}</em></small>`).join('')}</div>`}).join('')+'</div>'}
 function ext({chart,tooltip}){
  if(!tooltip||tooltip.opacity===0){tip.style.display='none';return}
  const L=[...(tooltip.title||[]),...tooltip.body.flatMap(b=>b.lines),...(tooltip.footer||[])].filter(Boolean);
