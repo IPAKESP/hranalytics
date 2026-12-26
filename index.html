@@ -544,18 +544,28 @@ function empShow(){const rs=ER.filter(r=>r.key>=EF&&r.key<=ET),r=ER[ER.length-1]
  else if(rs.length==1)body=`<div class="eg">${r.hd.map((h,j)=>h?`<div><small>${esc(h)}</small><b>${esc(rs[0].raw[j]||'-')}</b></div>`:'').join('')}</div>`;
  else body=`<div class="tw" style="margin-top:14px;max-height:60vh"><table><thead><tr><th>Field</th>${rs.map(x=>`<th>${empLab(x)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${r.hd.map((h,j)=>{if(!h)return'';const v=rs.map(x=>x.raw[j]||'-');return `<tr><td style="text-align:left">${esc(h)}</td>${v.map(c=>`<td style="text-align:right">${esc(c)}</td>`).join('')}<td style="text-align:right"><b>${empSum(h)?v.reduce((t,c)=>t+num(c),0).toLocaleString('en-US',{maximumFractionDigits:2}):''}</b></td></tr>`}).join('')}</tbody></table></div>`;
  $('#ebx').innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>${esc(nm)}</h2><div class="sub">Employee ID ${esc(r.id)} · ${rs.length} month${rs.length==1?'':'s'}</div></div><button class="btn" id="ex">Close ✕</button></div><div class="row" style="margin-top:12px">${sel('ef','From',EF)}${sel('et','To',ET)}</div>${body}`;}
-function empAsk(){if(!$('#eq').value.trim())return;
+let EP='',ETM;
+const empHide=()=>{$('#em').classList.remove('on');$('#ebx').innerHTML=''},empLock=()=>{EP='';clearTimeout(ETM);$('#eq').value=''};
+function empAsk(){if(EP){empFind();return}
  $('#ebx').innerHTML=`<h2>Enter password</h2><div class="sub" style="margin:4px 0 12px">Employee details are protected.</div><div class="row"><input type="password" id="pin" autocomplete="off" aria-label="Password" style="width:200px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);color:var(--tx)"><button class="btn p" id="pok">Unlock</button><button class="btn" id="ex">Cancel</button></div><div class="sub ub" id="perr" role="alert" style="margin-top:8px"></div>`;
  $('#em').classList.add('on');$('#pin').focus();$('#pin').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();empCheck()}}}
-async function empCheck(){const p=$('#pin'),msg=$('#perr'),id=$('#eq').value.trim();if(!p.value||!id)return;msg.textContent='Checking…';
- try{const j=await post({id,password:p.value});if(!p.isConnected)return;
+async function empCheck(){const p=$('#pin'),msg=$('#perr'),v=p.value;if(!v)return;msg.textContent='Checking…';
+ try{const j=await post({id:'-check-',password:v});if(!p.isConnected)return;
   if(!j.ok){msg.textContent='Wrong password. Try again.';p.value='';p.focus();return}
-  if(!j.found){msg.textContent='No employee found with this ID.';return}
+  EP=v;ETM=setTimeout(empLock,60000);empHide();$('#eq').focus()}
+ catch(e){msg.textContent='Could not check the password ('+e.message+').'}}
+async function empFind(){const id=$('#eq').value.trim();if(!id){$('#eq').focus();return}
+ const pw=EP;empLock();
+ $('#ebx').innerHTML='<div class="msg">Searching…</div><div class="row" style="justify-content:center"><button class="btn" id="ex">Close</button></div>';$('#em').classList.add('on');
+ const box=$('#ebx').firstChild,say=t=>{box.textContent=t};
+ try{const j=await post({id,password:pw});if(!box.isConnected)return;
+  if(!j.ok){say('Password was not accepted.');return}
+  if(!j.found){say('No employee found with ID '+id);return}
   const keep=RAW,y=S.y;try{ingest([j.csv]);ER=RAW.sort((a,b)=>a.key-b.key)}finally{RAW=keep;S.y=y}
   EF=ET=ER[ER.length-1].key;empShow()}
- catch(e){msg.textContent='Could not get details ('+e.message+').'}}
-const empClose=()=>{$('#em').classList.remove('on');$('#ebx').innerHTML='';ER=[]};
-$('#eb').onclick=empAsk;$('#eq').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();empAsk()}};
+ catch(e){say('Could not get details ('+e.message+').')}}
+const empClose=()=>{empHide();empLock();ER=[]};
+$('#eb').onclick=empAsk;$('#eq').onfocus=()=>{if(!EP)empAsk()};$('#eq').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();empAsk()}};
 $('#em').onclick=e=>{if(e.target.id=='em'||e.target.id=='ex')empClose();else if(e.target.id=='pok')empCheck()};
 $('#em').onchange=e=>{const id=e.target.id,v=+e.target.value;if(id=='ef'){EF=v;if(ET<v)ET=v}else if(id=='et'){ET=v;if(EF>v)EF=v}else return;empShow()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape')empClose()});
