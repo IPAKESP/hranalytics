@@ -156,7 +156,9 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 .lc small{display:flex;justify-content:space-between;gap:8px;width:100%;font-size:10.5px;line-height:1.35}.lc small i,.lc small em{font-style:normal}.lc small em{font-weight:800}.lc b{font-size:16px}.lc span{font-size:10.5px;font-weight:600}
 @media(max-width:1200px){.kg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.kg .k.hero{grid-column:span 2;display:block}.lc{margin-top:6px;flex-wrap:wrap}.lc>div{flex:1}}
-@media(min-width:601px){.kg .k.hero{min-height:120px}.lc>div{justify-content:center}.lc b{font-size:24px}.lc span{font-size:12px}}
+@media(min-width:601px){.kg .k{height:72px;box-sizing:border-box}
+.kg .k.hero{padding-top:5px;padding-bottom:5px}.kg .k.hero>.l,.kg .k.hero>.v,.kg .k.hero>.d{line-height:1.2;margin:0}
+.lc{min-height:0}.lc>div{justify-content:center;padding:2px 8px;min-width:88px}.lc b{font-size:18px;line-height:1.2}.lc span{font-size:11px;line-height:1.2}}
 </style></head><body>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'HR'}))"><div><h1>HR Analytics Dashboard</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
 <nav class="nav"><a class="nl on" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav><span class="vd" aria-hidden="true"></span><button class="btn p" id="rp" title="Generate PDF report"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM8 18v-5h2v5H8zm3 0v-8h2v8h-2zm3 0v-3h2v3h-2zm-1-9V3.5L18.5 9H13z"/></svg>Report</button></header>
