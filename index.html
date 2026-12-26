@@ -156,6 +156,21 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 .lc small{display:flex;justify-content:space-between;gap:8px;width:100%;font-size:10.5px;line-height:1.35}.lc small i,.lc small em{font-style:normal}.lc small em{font-weight:800}.lc b{font-size:16px}.lc span{font-size:10.5px;font-weight:600}
 @media(max-width:1200px){.kg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.kg .k.hero{grid-column:span 2;display:block}.lc{margin-top:6px;flex-wrap:wrap}.lc>div{flex:1}}
+/* minimal headcount card */
+.kg .k.hero{background:var(--sf);border:1px solid var(--bd);column-gap:24px;padding:12px 16px}
+.kg .k.hero>.l{color:var(--mu);align-self:end}
+.kg .k.hero>.v{color:var(--tx);font-size:30px;align-self:start}
+.kg .k.hero>.d{display:none}
+.kg .k.hero>.l{grid-row:1}.kg .k.hero>.v{grid-row:2}
+.hct{grid-column:2;grid-row:1/span 2;overflow-x:auto;min-width:0}
+.hct table{border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--tx)}
+.hct th,.hct td{padding:3px 0 3px 18px;text-align:right;white-space:nowrap;border:0;background:none}
+.hct th{text-align:left;padding-left:0;font-weight:600}
+.hct thead th,.hct thead td{color:var(--mu);font-size:10.5px;font-weight:500;border-bottom:1px solid var(--bd);position:static}
+.hct .tt{font-weight:700}
+.hct .all th,.hct .all td{border-top:1px solid var(--bd);font-weight:700}
+.hct tbody tr:not(.all):hover{color:var(--pr)}
+@media(max-width:600px){.hct{margin-top:8px}.hct th,.hct td{padding-left:10px}}
 </style></head><body>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'HR'}))"><div><h1>HR Analytics Dashboard</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
 <nav class="nav"><a class="nl on" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav><span class="vd" aria-hidden="true"></span><button class="btn p" id="rp" title="Generate PDF report"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM8 18v-5h2v5H8zm3 0v-8h2v8h-2zm3 0v-3h2v3h-2zm-1-9V3.5L18.5 9H13z"/></svg>Report</button></header>
@@ -289,9 +304,11 @@ function filters(){
 function months(tr){
  $('#mm').innerHTML='<span class="mlab">Month</span>'+MN.map((m,i)=>`<button class="mp ${tr[i]?'':'no'} ${S.m==i||(S.m=='latest'&&i==curM(tr))?'on':''}" data-m="${i}" data-tip="${mtip(tr,i)}">${m}</button>`).join('')+`<button class="mp ${S.m=='ytd'?'on':''}" data-m="ytd" data-tip="All months of ${S.y} combined">Full year</button>`}
 function curM(tr){if(S.m=='latest'||S.m=='ytd'){for(let i=11;i>=0;i--)if(tr[i])return i;return 0}return S.m}
-function locTiles(rs){const lk=Math.max(...rs.map(r=>r.key)),h=rs.filter(r=>r.key===lk),main=['Karachi','Lahore','Sheikhupura'];
- return '<div class="lc">'+[...main,...[...new Set(h.map(r=>r.loc))].filter(x=>!main.includes(x)).sort()].map(n=>{const v=h.filter(r=>r.loc==n),t={};v.forEach(r=>t[r.type]=(t[r.type]||0)+1);
-  return `<div data-tip="${n}: ${fN(v.length)}&#10;${Object.entries(t).map(([a,c])=>a+' '+fN(c)).join('&#10;')}"><b>${fN(v.length)}</b><span>${n}</span>${Object.entries(t).map(([a,c])=>`<small><i>${a}</i><em>${fN(c)}</em></small>`).join('')}</div>`}).join('')+'</div>'}
+function locTiles(rs){const lk=Math.max(...rs.map(r=>r.key)),h=rs.filter(r=>r.key===lk),main=['Karachi','Lahore','Sheikhupura'],ord=['Permanent','Contractual','MTO','Third Party'];
+ const T=[...new Set(h.map(r=>r.type))].sort((x,y)=>(ord.indexOf(x)+1||9)-(ord.indexOf(y)+1||9));
+ const row=(n,v,cls)=>{const c=T.map(t=>v.filter(r=>r.type==t).length);return `<tr class="${cls}" data-tip="${n}: ${fN(v.length)}&#10;${T.map((t,i)=>t+' '+fN(c[i])).join('&#10;')}"><th>${n}</th>${c.map(x=>`<td>${x?fN(x):'–'}</td>`).join('')}<td class="tt">${fN(v.length)}</td></tr>`};
+ const L=[...main,...[...new Set(h.map(r=>r.loc))].filter(x=>!main.includes(x)).sort()];
+ return `<div class="hct"><table><thead><tr><th>Location</th>${T.map(t=>`<td>${t}</td>`).join('')}<td>Total</td></tr></thead><tbody>${L.map(n=>row(n,h.filter(r=>r.loc==n),'')).join('')}${row('All',h,'all')}</tbody></table></div>`}
 function ext({chart,tooltip}){
  if(!tooltip||tooltip.opacity===0){tip.style.display='none';return}
  const L=[...(tooltip.title||[]),...tooltip.body.flatMap(b=>b.lines),...(tooltip.footer||[])].filter(Boolean);
