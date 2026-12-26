@@ -531,17 +531,23 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#rm').classList.c
  new MutationObserver(go).observe(document.getElementById('app'),{childList:true,subtree:true});
  go()})();
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let ER=[];
-function empShow(i){const r=ER[i],nm=r.raw[r.hd.findIndex(h=>/^(full |employee )?name$/i.test(h))]||'Employee';
- $('#ebx').innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>${esc(nm)}</h2><div class="sub">Employee ID ${esc(r.id)} · ${MN[r.m]} ${r.y}</div></div><div class="row">${ER.length>1?`<select id="emm" aria-label="Month">${ER.map((x,j)=>`<option value="${j}" ${j==i?'selected':''}>${MN[x.m]} ${x.y}</option>`).join('')}</select>`:''}<button class="btn" id="ex">Close ✕</button></div></div><div class="eg">${r.hd.map((h,j)=>h?`<div><small>${esc(h)}</small><b>${esc(r.raw[j]||'-')}</b></div>`:'').join('')}</div>`;}
+let ER=[],EF=0,ET=0;
+const empLab=r=>MN[r.m]+' '+r.y,empSum=h=>/hours?|amount|total|benefit|deduction|allowance|reimburs|medical|advance|lfa|swd|late arrival|early out/i.test(h)&&!/%|limit|comp\.|yes|type|date|status/i.test(h);
+function empShow(){const rs=ER.filter(r=>r.key>=EF&&r.key<=ET),r=ER[ER.length-1],nm=r.raw[r.hd.findIndex(h=>/^(full |employee )?name$/i.test(h))]||'Employee';
+ const sel=(id,l,v)=>`<div class="f"><label for="${id}">${l}</label><select id="${id}">${ER.map(x=>`<option value="${x.key}" ${x.key==v?'selected':''}>${empLab(x)}</option>`).join('')}</select></div>`;
+ let body;
+ if(!rs.length)body='<div class="msg">No data in this period.</div>';
+ else if(rs.length==1)body=`<div class="eg">${r.hd.map((h,j)=>h?`<div><small>${esc(h)}</small><b>${esc(rs[0].raw[j]||'-')}</b></div>`:'').join('')}</div>`;
+ else body=`<div class="tw" style="margin-top:14px;max-height:60vh"><table><thead><tr><th>Field</th>${rs.map(x=>`<th>${empLab(x)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${r.hd.map((h,j)=>{if(!h)return'';const v=rs.map(x=>x.raw[j]||'-');return `<tr><td style="text-align:left">${esc(h)}</td>${v.map(c=>`<td style="text-align:right">${esc(c)}</td>`).join('')}<td style="text-align:right"><b>${empSum(h)?v.reduce((t,c)=>t+num(c),0).toLocaleString('en-US',{maximumFractionDigits:2}):''}</b></td></tr>`}).join('')}</tbody></table></div>`;
+ $('#ebx').innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>${esc(nm)}</h2><div class="sub">Employee ID ${esc(r.id)} · ${rs.length} month${rs.length==1?'':'s'}</div></div><button class="btn" id="ex">Close ✕</button></div><div class="row" style="margin-top:12px">${sel('ef','From',EF)}${sel('et','To',ET)}</div>${body}`;}
 function empFind(){const q=$('#eq').value.trim().toLowerCase();if(!q)return;
- ER=RAW.filter(r=>r.id.toLowerCase()==q).sort((a,b)=>b.key-a.key);
- if(ER.length)empShow(0);else $('#ebx').innerHTML=`<div class="msg">${RAW.length?'No employee found with ID '+esc(q):'Data is still loading, please try again.'}</div><div class="row" style="justify-content:center"><button class="btn" id="ex">Close</button></div>`;
+ ER=RAW.filter(r=>r.id.toLowerCase()==q).sort((a,b)=>a.key-b.key);
+ if(ER.length){EF=ET=ER[ER.length-1].key;empShow()}else $('#ebx').innerHTML=`<div class="msg">${RAW.length?'No employee found with ID '+esc(q):'Data is still loading, please try again.'}</div><div class="row" style="justify-content:center"><button class="btn" id="ex">Close</button></div>`;
  $('#em').classList.add('on')}
 const empClose=()=>$('#em').classList.remove('on');
 $('#eb').onclick=empFind;$('#eq').onkeydown=e=>{if(e.key=='Enter')empFind()};
 $('#em').onclick=e=>{if(e.target.id=='em'||e.target.id=='ex')empClose()};
-$('#em').onchange=e=>{if(e.target.id=='emm')empShow(+e.target.value)};
+$('#em').onchange=e=>{const id=e.target.id,v=+e.target.value;if(id=='ef'){EF=v;if(ET<v)ET=v}else if(id=='et'){ET=v;if(EF>v)EF=v}else return;empShow()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape')empClose()});
 load();
 </script></body></html>
