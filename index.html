@@ -160,9 +160,10 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 .kg .k.hero{padding-top:5px;padding-bottom:5px}.kg .k.hero>.l,.kg .k.hero>.v,.kg .k.hero>.d{line-height:1.2;margin:0}
 .lc{min-height:0}.lc>div{justify-content:center;padding:2px 8px;min-width:88px}.lc b{font-size:18px;line-height:1.2}.lc span{font-size:11px;line-height:1.2}}
 @media(min-width:1201px){.kg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.eg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:14px}.eg div{background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-width:0;overflow-wrap:anywhere}.eg small{display:block;color:var(--mu);font-size:11px;font-weight:600}.eg b{font-size:13px}
 </style></head><body>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'HR'}))"><div><h1>HR Analytics Dashboard</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
-<nav class="nav"><a class="nl on" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav><span class="vd" aria-hidden="true"></span><button class="btn p" id="rp" title="Generate PDF report"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM8 18v-5h2v5H8zm3 0v-8h2v8h-2zm3 0v-3h2v3h-2zm-1-9V3.5L18.5 9H13z"/></svg>Report</button></header>
+<nav class="nav"><a class="nl on" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav><span class="vd" aria-hidden="true"></span><input type="search" id="eq" placeholder="Employee ID" aria-label="Employee ID" style="width:140px"><button class="btn" id="eb">Search</button><button class="btn p" id="rp" title="Generate PDF report"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM8 18v-5h2v5H8zm3 0v-8h2v8h-2zm3 0v-3h2v3h-2zm-1-9V3.5L18.5 9H13z"/></svg>Report</button></header>
 <main>
 <div class="err" id="er"></div>
 <div class="bar">
@@ -170,6 +171,7 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 <div id="app"><div class="msg">Loading…</div></div>
 </main>
 <div id="dv" class="dv"></div>
+<div class="rm" id="em"><div class="rb" role="dialog" aria-label="Employee details" style="max-width:820px" id="ebx"></div></div>
 <div class="rm" id="rm"><div class="rb" role="dialog" aria-label="Generate report">
 <div class="row" style="justify-content:space-between"><h2 class="rh"><i class="ic"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM8 18v-5h2v5H8zm3 0v-8h2v8h-2zm3 0v-3h2v3h-2zm-1-9V3.5L18.5 9H13z"/></svg></i>Generate PDF report</h2><button class="btn" id="rx">Close ✕</button></div>
 <div class="sub" style="margin:4px 0 14px">Pick a company and tick one or more departments and sections. Leave everything on "All" for the overall report.</div>
@@ -228,7 +230,7 @@ function ingest(texts){
    const j=tx(g('Date of Joining')).match(/^\d+-([A-Za-z]{3})-(\d{2,4})/),jp=j?mon(j[1]+' '+j[2]):null;
    d.Joiners=jp&&jp.m==p.m&&jp.y==p.y?1:0;
    const lc=tx(g('Geo Location','Location')).toLowerCase(),loc=lc?lc.replace(/\b\w/g,c=>c.toUpperCase()):'Not specified';
-   RAW.push({loc,co,dept,sec,type:tx(g('Employment Type','Employement Type','Employee Type'))||'Not specified',m:p.m,y:p.y,key:p.y*12+p.m,d})})});
+   RAW.push({id,hd:t[0].map(tx),raw:r.map(tx),loc,co,dept,sec,type:tx(g('Employment Type','Employement Type','Employee Type'))||'Not specified',m:p.m,y:p.y,key:p.y*12+p.m,d})})});
  if(!RAW.length)throw new Error('No employee rows were found.');
  S.y=Math.max(...RAW.map(r=>r.y));
 }
@@ -528,5 +530,18 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#rm').classList.c
  addEventListener('scroll',go,{passive:true});addEventListener('resize',go);
  new MutationObserver(go).observe(document.getElementById('app'),{childList:true,subtree:true});
  go()})();
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ER=[];
+function empShow(i){const r=ER[i],nm=r.raw[r.hd.findIndex(h=>/^(full |employee )?name$/i.test(h))]||'Employee';
+ $('#ebx').innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>${esc(nm)}</h2><div class="sub">Employee ID ${esc(r.id)} · ${MN[r.m]} ${r.y}</div></div><div class="row">${ER.length>1?`<select id="emm" aria-label="Month">${ER.map((x,j)=>`<option value="${j}" ${j==i?'selected':''}>${MN[x.m]} ${x.y}</option>`).join('')}</select>`:''}<button class="btn" id="ex">Close ✕</button></div></div><div class="eg">${r.hd.map((h,j)=>h?`<div><small>${esc(h)}</small><b>${esc(r.raw[j]||'-')}</b></div>`:'').join('')}</div>`;}
+function empFind(){const q=$('#eq').value.trim().toLowerCase();if(!q)return;
+ ER=RAW.filter(r=>r.id.toLowerCase()==q).sort((a,b)=>b.key-a.key);
+ if(ER.length)empShow(0);else $('#ebx').innerHTML=`<div class="msg">${RAW.length?'No employee found with ID '+esc(q):'Data is still loading, please try again.'}</div><div class="row" style="justify-content:center"><button class="btn" id="ex">Close</button></div>`;
+ $('#em').classList.add('on')}
+const empClose=()=>$('#em').classList.remove('on');
+$('#eb').onclick=empFind;$('#eq').onkeydown=e=>{if(e.key=='Enter')empFind()};
+$('#em').onclick=e=>{if(e.target.id=='em'||e.target.id=='ex')empClose()};
+$('#em').onchange=e=>{if(e.target.id=='emm')empShow(+e.target.value)};
+document.addEventListener('keydown',e=>{if(e.key=='Escape')empClose()});
 load();
 </script></body></html>
