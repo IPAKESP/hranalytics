@@ -182,37 +182,45 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 </div></div>
 
 <script>
-const CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vS3Rdy0oNaX5a-Hl4AfdyfjaIltcSajfzaS29XIAbDdC7XR7gh4Wzcjs_1L3Y4kuIMRX3zw4GYghj7O/pub?output=csv';
+const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vS3Rdy0oNaX5a-Hl4AfdyfjaIltcSajfzaS29XIAbDdC7XR7gh4Wzcjs_1L3Y4kuIMRX3zw4GYghj7O/pub?gid=',CSV=['1787221250','1382503210'].map(g=>SHEET+g+'&single=true&output=csv');
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],$=s=>document.querySelector(s);
 const PAL=['#2e9e5b','#6cc78f','#14532d','#a7e3bd','#1f7a45','#4fb67a','#0e3b22','#8fd5aa','#3aa76d','#c9f0d6'];
 let RAW=[],S={open:false,all:false,co:'All',type:'All',y:0,m:'latest',dept:'All',sec:'All',q:'',sk:'otc',sd:-1},CH={};
 const num=v=>{const t=String(v??'').replace(/[,\s%]/g,'');return t===''||t==='-'?0:(parseFloat(t)||0)};
-const fN=v=>Math.round(v).toLocaleString('en-US'),fP=v=>(v||0).toFixed(1)+'%';
+const fN=v=>Math.round(v).toLocaleString('en-US'),fP=v=>Number.isNaN(v)?'N/A':(v||0).toFixed(1)+'%';
 const fC=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e4?(v/1e3).toFixed(1)+'K':fN(v);
 function parseCSV(t){const r=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);r.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);r.push(row)}return r}
-function ingest(text){
- const t=parseCSV(text),h=t[0].map(s=>s.replace(/\s+/g,' ').trim());
- const need=['Company','Department','Section','Employee Type','Schedule Working Hours'],miss=need.filter(k=>!h.includes(k));
- if(miss.length)throw new Error('Missing columns: '+miss.join(', '));
- const asof=h.join('|').match(/as of \d+\w* ([A-Za-z]{3})[a-z]* (\d{4})/i);
- const mon=v=>{const m=String(v).trim().match(/([A-Za-z]{3})[a-z]*[-\s'\/]*(\d{2,4})$/);if(!m)return null;const mi=MN.findIndex(x=>x.toLowerCase()==m[1].toLowerCase());return mi<0?null:{m:mi,y:+m[2]<100?+m[2]+2000:+m[2]}};
- const fixed=asof?mon(asof[1]+' '+asof[2]):{m:new Date().getMonth(),y:new Date().getFullYear()};
+function ingest(texts){
  const tx=v=>String(v??'').replace(/\s+/g,' ').trim();
- RAW=t.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]??'');
-  if(!tx(o.Company)||!tx(o['Employee Type']))return null;
-  const p=h.includes('Month')?mon(o.Month):fixed;if(!p)return null;
-  const d={};AL.forEach(k=>d[k]=num(o[k]));
-  Object.assign(d,{'Scheduled Hours':num(o['Schedule Working Hours']),'Actual Hours':num(o['Actual Working Hours']),'Total OT Hours':num(o['Total OT Hours']),'OT Cost':num(o['Total amount']),
-   'Absenteeism %':num(o['Absent %']),'Leaves %':num(o['Leaves %']),'Late Arrival %':num(o['Late Arrival %']),'Early Out %':num(o['Early Out %']),'Current Headcount':1});
-  const j=String(o['Date of Joining']).match(/^\s*\d+-([A-Za-z]{3})-(\d{2,4})/),jp=j?mon(j[1]+' '+j[2]):null;
-  d.Joiners=jp&&jp.m==p.m&&jp.y==p.y?1:0;
-  return{co:tx(o.Company),dept:tx(o.Department),sec:tx(o.Section),type:tx(o['Employee Type']),m:p.m,y:p.y,key:p.y*12+p.m,d}}).filter(Boolean);
+ const mon=v=>{const m=tx(v).match(/([A-Za-z]{3})[a-z]*[-\s'\/]*(\d{2,4})$/);if(!m)return null;const mi=MN.findIndex(x=>x.toLowerCase()==m[1].toLowerCase());return mi<0?null:{m:mi,y:+m[2]<100?+m[2]+2000:+m[2]}};
+ const seen=new Set(),secDept={};RAW=[];
+ texts.forEach((text,n)=>{
+  const t=parseCSV(text),h=t[0].map(x=>tx(x).toLowerCase());
+  const asof=h.join('|').match(/as of \d+\w* ([a-z]{3})[a-z]* (\d{4})/);
+  const fixed=asof?mon(asof[1]+' '+asof[2]):{m:new Date().getMonth(),y:new Date().getFullYear()};
+  if(!h.includes('company')||!h.includes('department'))throw new Error('Tab '+(n+1)+': Company or Department column is missing.');
+  t.slice(1).forEach(r=>{
+   const g=(...names)=>{for(const k of names){const i=h.indexOf(k.toLowerCase());if(i>=0)return r[i]??''}};
+   const co=tx(g('Company')),department=tx(g('Department'));if(!co||!department)return;
+   const id=tx(g('Employee Id'));if(id&&seen.has(id))return;if(id)seen.add(id);
+   const p=h.includes('month')?mon(g('Month')):fixed;if(!p)return;
+   // the second tab has no Section column: its Department matches a Section in the first tab
+   const sec=tx(g('Section'))||department,dept=g('Section')!==undefined?department:(secDept[sec.toLowerCase()]||department);
+   if(g('Section')!==undefined)secDept[sec.toLowerCase()]??=department;
+   const d={};AL.forEach(k=>d[k]=num(g(k)));
+   if(g('Vehicle Allowance')===undefined)d['Vehicle Allowance']=num(g('Vehicle Allowance Amount'));
+   const pc=(...k)=>g(...k)===undefined?null:num(g(...k));
+   Object.assign(d,{'Scheduled Hours':num(g('Schedule Working Hours','SWH')),'Actual Hours':num(g('Actual Working Hours')),'Total OT Hours':num(g('Total OT Hours')),'OT Cost':num(g('Total amount')),
+    'Absenteeism %':pc('Absent %','Absent Hours %'),'Leaves %':pc('Leaves %','Leave Hours %'),'Late Arrival %':pc('Late Arrival %'),'Early Out %':pc('Early Out %'),'Current Headcount':1});
+   const j=tx(g('Date of Joining')).match(/^\d+-([A-Za-z]{3})-(\d{2,4})/),jp=j?mon(j[1]+' '+j[2]):null;
+   d.Joiners=jp&&jp.m==p.m&&jp.y==p.y?1:0;
+   RAW.push({co,dept,sec,type:n==1?'Third Party':tx(g('Employee Type'))||'Not specified',m:p.m,y:p.y,key:p.y*12+p.m,d})})});
  if(!RAW.length)throw new Error('No employee rows were found.');
  S.y=Math.max(...RAW.map(r=>r.y));
 }
 function agg(rs){if(!rs.length)return null;
  const s=k=>rs.reduce((a,r)=>a+(r.d[k]||0),0),lk=Math.max(...rs.map(r=>r.key)),hc=rs.filter(r=>r.key===lk),h=k=>hc.reduce((a,r)=>a+(r.d[k]||0),0);
- const w=k=>{let n=0,d=0;rs.forEach(r=>{const x=r.d['Scheduled Hours'];if(x>0){n+=r.d[k]*x;d+=x}});return d?n/d:0};
+ const w=k=>{let n=0,d=0;rs.forEach(r=>{const x=r.d['Scheduled Hours'];if(x>0&&r.d[k]!=null){n+=r.d[k]*x;d+=x}});return d?n/d:NaN};
  const sched=s('Scheduled Hours'),act=s('Actual Hours'),cur=h('Current Headcount'),appr=h('Approved Headcount');
  const types={};hc.forEach(r=>types[r.type]=(types[r.type]||0)+1);
  return{types,sched,act,cur,appr,active:appr?cur/appr*100:0,avs:sched?act/sched*100:0,ot:s('Total OT Hours'),otc:s('OT Cost'),otp:sched?s('Total OT Hours')/sched*100:0,
@@ -255,11 +263,11 @@ const trend=b=>MN.map((_,i)=>{const a=agg(b.filter(r=>r.m==i));return has(a)?a:n
 const fmtFor=k=>KP.find(x=>x.k==k).f;
 function fill(id,vals,cur,all){const e=$(id);e.innerHTML=(all?`<option>All</option>`:'')+vals.map(v=>`<option ${v==cur?'selected':''}>${v}</option>`).join('')}
 
-const spark=(tr,k,f)=>{const pts=tr.map((x,i)=>x?[i,x[k]]:null).filter(Boolean);if(!pts.length)return'';const vs=pts.map(p=>p[1]),mn=Math.min(...vs),mx=Math.max(...vs),r=mx-mn||1,xy=p=>[(p[0]/11*96+2).toFixed(1),(20-(p[1]-mn)/r*16).toFixed(1)];
+const spark=(tr,k,f)=>{const pts=tr.map((x,i)=>x&&!isNaN(x[k])?[i,x[k]]:null).filter(Boolean);if(!pts.length)return'';const vs=pts.map(p=>p[1]),mn=Math.min(...vs),mx=Math.max(...vs),r=mx-mn||1,xy=p=>[(p[0]/11*96+2).toFixed(1),(20-(p[1]-mn)/r*16).toFixed(1)];
  const tp=pts.map(p=>MN[p[0]]+': '+f(p[1])).join('&#10;');return pts.length>1?`<svg class="sl" data-tip="${tp}" viewBox="0 0 100 24"><polyline pathLength="1" points="${pts.map(p=>xy(p).join(',')).join(' ')}"/></svg>`:`<svg class="sl" data-tip="${tp}" viewBox="0 0 100 24"><circle cx="${xy(pts[0])[0]}" cy="12" r="3"/></svg>`};
 const mtip=(tr,i)=>tr[i]?`${MN[i]} ${S.y}&#10;Headcount: ${fN(tr[i].cur)}&#10;OT cost: ${fN(tr[i].otc)}&#10;Absenteeism: ${fP(tr[i].abs)}`:`${MN[i]} ${S.y}: no data yet`;
 const LV={};
-function countUp(){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('.v[data-ck]').forEach(e=>{const k=e.dataset.ck,to=+e.dataset.cv,from=LV[k]??0,f=KP.find(x=>x.k==k).f;LV[k]=to;if(rm||from===to){e.textContent=f(to);return}const t0=performance.now();(function st(t){const p=Math.min(1,(t-t0)/700),z=1-Math.pow(1-p,3);e.textContent=f(from+(to-from)*z);if(p<1)requestAnimationFrame(st)})(t0)})}
+function countUp(){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('.v[data-ck]').forEach(e=>{const k=e.dataset.ck,to=+e.dataset.cv,from=LV[k]||0,f=KP.find(x=>x.k==k).f;LV[k]=to;if(rm||from===to){e.textContent=f(to);return}const t0=performance.now();(function st(t){const p=Math.min(1,(t-t0)/700),z=1-Math.pow(1-p,3);e.textContent=f(from+(to-from)*z);if(p<1)requestAnimationFrame(st)})(t0)})}
 Object.assign(Chart.defaults.animation,{duration:800,easing:'easeOutQuart',delay:c=>c.type=='data'&&c.mode=='default'?c.dataIndex*35:0});
 function load_dummy(){}
 function filters(){
@@ -289,10 +297,10 @@ function render(){
   $('#app').innerHTML+=`<h2>Jan–Dec trends</h2><div class="tg" id="tg"></div>`;trends(tr,cm);return}
  const prev=S.m=='ytd'?null:tr.slice(0,cm).reverse().find(Boolean);
  const kp=KP.map((x,i)=>{let d='',c='';if(false&&prev&&x.u!==undefined){const df=a[x.k]-prev[x.k];if(Math.abs(df)>1e-9){d=(df>0?'▲ ':'▼ ')+x.f(Math.abs(df))+' vs prev month';c=x.u?((df>0)==(x.u>0)?'g':'b'):''}}
-  const ex=x.f===fC?fN(a[x.k]):x.f===fP?a[x.k].toFixed(2)+'%':fN(a[x.k]),tp=x.l+': '+ex+(x.sub?'&#10;'+x.sub(a):'')+(d?'&#10;'+d:'')+'&#10;Click for full detail';
+  const ex=x.f===fC?fN(a[x.k]):x.f===fP?(isNaN(a[x.k])?'N/A':a[x.k].toFixed(2)+'%'):fN(a[x.k]),tp=x.l+': '+ex+(x.sub?'&#10;'+x.sub(a):'')+(d?'&#10;'+d:'')+'&#10;Click for full detail';
   return `<div class="k ${x.hero?'hero':''}" data-k="${x.k}" data-tip="${tp}" style="--i:${i}"><i class="ic">${I(TR.find(t=>t[0]==x.k)[3])}</i><div class="l">${x.l}</div><div class="v" data-ck="${x.k}" data-cv="${a[x.k]}">${x.f(a[x.k])}</div><div class="d ${c}">${x.sub?x.sub(a):d||'&nbsp;'}</div></div>`}).join('');
  const grp=(by)=>{const m={};rs.forEach(r=>(m[r[by]]??=[]).push(r));return Object.entries(m).map(([k,v])=>({k,a:agg(v)})).filter(x=>has(x.a))};
- const secs=grp('sec'),top=[...secs].sort((x,y)=>y.a.otc+y.a.tpc-x.a.otc-x.a.tpc)[0],ab=[...secs].filter(x=>x.a.cur>0).sort((x,y)=>y.a.abs-x.a.abs)[0],lt=[...secs].filter(x=>x.a.cur>0).sort((x,y)=>y.a.late-x.a.late)[0];
+ const secs=grp('sec'),top=[...secs].sort((x,y)=>y.a.otc+y.a.tpc-x.a.otc-x.a.tpc)[0],ab=[...secs].filter(x=>x.a.cur>0).sort((x,y)=>y.a.abs-x.a.abs)[0],lt=[...secs].filter(x=>x.a.cur>0&&!isNaN(x.a.late)).sort((x,y)=>y.a.late-x.a.late)[0];
  const lvr=[...secs].sort((x,y)=>y.a.lv-x.a.lv)[0];
  $('#app').innerHTML=`<h2>Overview <small>${per} · ${S.type=='All'?'All employee types':S.type} · ${S.co=='All'?'All companies':S.co}${S.dept!='All'?' · '+S.dept:''}${S.sec!='All'?' · '+S.sec:''}</small></h2><div class="kg">${kp}</div>
  <div class="ins">${top?`<div data-i="${TR.findIndex(t=>t[0]=='otc')}">Highest OT spend: ${top.k} (Rs ${fC(top.a.otc+top.a.tpc)})</div>`:''}${ab?`<div data-i="${TR.findIndex(t=>t[0]=='abs')}">Highest absenteeism: ${ab.k} (${fP(ab.a.abs)})</div>`:''}${lt?`<div data-i="${TR.findIndex(t=>t[0]=='late')}">Most late arrivals: ${lt.k} (${fP(lt.a.late)})</div>`:''}</div>
@@ -326,7 +334,7 @@ function table(rs){const m={};rs.forEach(r=>(m[r.co+'|'+r.dept+'|'+r.sec]??=[]).
  const mo=$('#mo');if(mo)mo.onclick=()=>{S.all=!S.all;table(rs)}}
 const pill=(v,a,b)=>`<span class="pill ${v>=b?'h':v>=a?'m':'l'}">${fP(v)}</span>`;
 async function load(){$('#st').textContent='Loading data…';$('#er').style.display='none';
- try{const r=await fetch(CSV+'&t='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);ingest(await r.text());$('#st').textContent='Live from Google Sheet · updated '+new Date().toLocaleTimeString();try{render()}catch(e){console.error(e);$('#er').style.display='block';$('#er').textContent='Dashboard error: '+e.message;return}}
+ try{const texts=await Promise.all(CSV.map(async u=>{const r=await fetch(u+'&t='+Date.now());if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}));ingest(texts);$('#st').textContent='Live from Google Sheet · updated '+new Date().toLocaleTimeString();try{render()}catch(e){console.error(e);$('#er').style.display='block';$('#er').textContent='Dashboard error: '+e.message;return}}
  catch(e){$('#st').textContent='Could not load live data';const x=$('#er');x.style.display='block';x.innerHTML='Could not reach the Google Sheet ('+e.message+'). Open this file from your website or a local server.'}}
 $('#ft').onchange=e=>{S.type=e.target.value;render()};$('#fc').onchange=e=>{S.co=e.target.value;S.dept='All';S.sec='All';render()};$('#fy').onchange=e=>{S.y=+e.target.value;render()};
 $('#fd').onchange=e=>{S.dept=e.target.value;S.sec='All';render()};$('#fs').onchange=e=>{S.sec=e.target.value;render()};
@@ -344,14 +352,14 @@ function closeDet(){
  })}
 function drawDet(){
  const [k,l,,ic]=TR[DI],kp=KP.find(x=>x.k==k),f=kp.f,u=kp.u,{tr,cm,rs,per}=CUR;
- const vals=tr.map(x=>x?x[k]:null),ok=vals.map((v,i)=>v===null?-1:i).filter(i=>i>=0);
+ const vals=tr.map(x=>x&&!isNaN(x[k])?x[k]:null),ok=vals.map((v,i)=>v===null?-1:i).filter(i=>i>=0);
  const cur=vals[cm],pi=ok.filter(i=>i<cm).pop(),dl=(cur!=null&&pi!=null)?cur-vals[pi]:null;
  const dc=d=>d==null||Math.abs(d)<1e-9||!u?'':((d>0)==(u>0)?'ug':'ub'),dt=d=>d==null?'–':(Math.abs(d)<1e-9?'No change':(d>0?'▲ ':'▼ ')+f(Math.abs(d)));
  const av=ok.length?ok.reduce((s,i)=>s+vals[i],0)/ok.length:0;
  const mx=ok.length?ok.reduce((a,i)=>vals[i]>vals[a]?i:a,ok[0]):null,mn=ok.length?ok.reduce((a,i)=>vals[i]<vals[a]?i:a,ok[0]):null;
  const st=[[MN[cm]+' '+S.y,cur!=null?f(cur):'–',''],['Change vs previous month',dt(dl),dc(dl)],['Monthly average',ok.length?f(av):'–',''],['Highest month',mx!=null?f(vals[mx])+' · '+MN[mx]:'–',''],['Lowest month',mn!=null?f(vals[mn])+' · '+MN[mn]:'–',''],['Months with data',ok.length+' of 12','']];
  if(SUMK.includes(k))st.push(['Year total',f(ok.reduce((s,i)=>s+vals[i],0)),'']);
- const gb=by=>{const m={};rs.forEach(r=>(m[r[by]]??=[]).push(r));return Object.entries(m).map(([n,v])=>{const a=agg(v);return{n,a,v:a[k]}}).filter(x=>has(x.a)).sort((x,y)=>y.v-x.v)};
+ const gb=by=>{const m={};rs.forEach(r=>(m[r[by]]??=[]).push(r));return Object.entries(m).map(([n,v])=>{const a=agg(v);return{n,a,v:a[k]}}).filter(x=>has(x.a)&&!isNaN(x.v)).sort((x,y)=>y.v-x.v)};
  const bl=(arr,by,lim)=>{const A=arr.slice(0,lim),m=Math.max(...A.map(x=>x.v),1e-9);return A.length?A.map((x,j)=>`<div class="bl ${by!='sec'?'ck':''}" data-tip="${x.n.replace(/"/g,'&quot;')}&#10;${l}: ${f(x.v)}&#10;Headcount: ${fN(x.a.cur)} · OT cost: ${fN(x.a.otc)}${by!='sec'?'&#10;Click to filter':''}" data-by="${by}" data-n="${x.n.replace(/"/g,'&quot;')}"><span class="bn" title="${x.n.replace(/"/g,'&quot;')}">${x.n}</span><div class="bt"><i style="width:${Math.max(2,Math.max(x.v,0)/m*100)}%;${u<0&&j<3&&x.v>0?'background:linear-gradient(90deg,#f0a35e,#d4543a)':''}"></i></div><b>${f(x.v)}</b></div>`).join(''):'<div class="msg">No data for this selection</div>'};
  const mrows=MN.map((m,i)=>{const p=ok.filter(j=>j<i).pop(),d=(vals[i]!=null&&p!=null)?vals[i]-vals[p]:null;return `<tr class="mr ${i==cm&&S.m!='ytd'?'sel':''}" data-mm="${i}" data-tip="${m} ${S.y}&#10;${l}: ${vals[i]!=null?f(vals[i]):'no data'}&#10;Change: ${dt(d)}"><td>${m}</td><td>${vals[i]!=null?f(vals[i]):'<span class="nd">No data</span>'}</td><td class="${dc(d)}">${dt(d)}</td></tr>`}).join('');
  const ss=$('.dside')?.scrollTop||0,filt=(S.type!='All'||S.co!='All'||S.dept!='All'||S.sec!='All');
@@ -441,12 +449,12 @@ async function rpGen(){
  const grp=by=>{const m={};rs.forEach(r=>(m[r[by]]??=[]).push(r));return Object.entries(m).map(([k,v])=>({k,a:agg(v)})).filter(x=>has(x.a))};
  const tot=x=>{const z=x.a||x;return z.otc+z.tpc};
  if(inc.kpi){H2('Key metrics - '+per);
-  const prev=ytd?null:tr.slice(0,cm).reverse().find(Boolean),pf=(x,v)=>x.f===fP?v.toFixed(2)+'%':fN(v);
+  const prev=ytd?null:tr.slice(0,cm).reverse().find(Boolean),pf=(x,v)=>x.f===fP?(isNaN(v)?'N/A':v.toFixed(2)+'%'):fN(v);
   const rows=KP.map(x=>{const v=a[x.k];let ch='-',col=null;
    if(prev){const df=v-prev[x.k];if(Math.abs(df)>1e-9){ch=(df>0?'+':'-')+(x.f===fP?Math.abs(df).toFixed(2)+' pts':fN(Math.abs(df)));col=x.u?((df>0)==(x.u>0)?[31,138,76]:[212,84,58]):null}else ch='No change'}
    return [x.l,pf(x,v),prev?pf(x,prev[x.k]):'-',{content:ch,styles:col?{textColor:col,fontStyle:'bold'}:{}}]});
   TB(ytd?{head:[['Metric','Value (full period)']],body:rows.map(r=>r.slice(0,2)),columnStyles:{1:{halign:'right',fontStyle:'bold'}}}:{head:[['Metric','Value','Previous month','Change']],body:rows,columnStyles:{1:{halign:'right',fontStyle:'bold'},2:{halign:'right'},3:{halign:'right'}}});
-  const secs=grp('sec'),top=[...secs].sort((p,q)=>tot(q)-tot(p))[0],ab=[...secs].filter(x=>x.a.cur>0).sort((p,q)=>q.a.abs-p.a.abs)[0],lt=[...secs].filter(x=>x.a.cur>0).sort((p,q)=>q.a.late-p.a.late)[0];
+  const secs=grp('sec'),top=[...secs].sort((p,q)=>tot(q)-tot(p))[0],ab=[...secs].filter(x=>x.a.cur>0).sort((p,q)=>q.a.abs-p.a.abs)[0],lt=[...secs].filter(x=>x.a.cur>0&&!isNaN(x.a.late)).sort((p,q)=>q.a.late-p.a.late)[0];
   const L=[top&&`Highest OT spend: ${top.k} (PKR ${fN(tot(top))})`,ab&&`Highest absenteeism: ${ab.k} (${fP(ab.a.abs)})`,lt&&`Most late arrivals: ${lt.k} (${fP(lt.a.late)})`].filter(Boolean);
   if(L.length){need(20+L.length*14);doc.setFont('helvetica','bold').setFontSize(10).setTextColor(...G).text('Highlights',M,y);y+=14;doc.setFont('helvetica','normal').setFontSize(9.5).setTextColor(19,53,36);L.forEach(t=>{doc.text('- '+t,M+6,y);y+=14});y+=8}}
  if(inc.trend){H2(`Month-wise trends - ${o.y}`,190);
