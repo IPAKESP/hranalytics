@@ -198,7 +198,7 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 
 <script>
 // Apps Script ka Web app URL neeche quotes ke andar paste karein (/exec par khatam hota hai)
-const API='PASTE_WEB_APP_URL_HERE';
+const API='https://script.google.com/macros/s/AKfycbxgBsX-BWsgKW17g1BIN6V-_Hbp1F-XP_NPtaIeG9VhucUzs48l4HViqwrbkEnICtlK5g/exec';
 const post=async body=>{const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],$=s=>document.querySelector(s);
 const PAL=['#2e9e5b','#6cc78f','#14532d','#a7e3bd','#1f7a45','#4fb67a','#0e3b22','#8fd5aa','#3aa76d','#c9f0d6'];
