@@ -245,7 +245,7 @@ function agg(rs){if(!rs.length)return null;
  const types={};hc.forEach(r=>types[r.type]=(types[r.type]||0)+1);
  return{types,sched,act,cur,appr,active:appr?cur/appr*100:0,avs:sched?act/sched*100:0,ot:s('Total OT Hours'),otc:s('OT Cost'),otp:sched?s('Total OT Hours')/sched*100:0,
  tpot:s('TP Total OT Hours'),tpc:s('TP OT Cost'),tpp:sched?s('TP Total OT Hours')/sched*100:0,abs:w('Absenteeism %'),lvp:w('Leaves %'),late:w('Late Arrival %'),early:w('Early Out %'),
- ben:s('Total Benefit'),ded:s('Total Deduction'),net:s('Net Transfer'),join:s('Joiners'),lv:s('Leavers'),pend:s('Pending Final Settlement')}}
+ ben:s('Total Benefit'),ded:s('Total Deduction'),net:s('Net Transfer'),join:s('Joiners'),lv:s('Leavers'),pend:s('Pending Final Settlement'),...Object.fromEntries(AL.map((k,i)=>['al'+i,s(k)]))}}
 const has=a=>a&&(a.sched>0||a.cur>0||a.otc>0||a.tpc>0);
 const KP=[
 {k:'cur',l:'Current headcount',f:fN,u:1,hero:1,sub:a=>Object.entries(a.types).map(([t,n])=>t+' '+fN(n)).join(' · ')},
@@ -281,6 +281,9 @@ const I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></sv
 
 const TR=[['cur','Headcount','b','people'],['ot','Total OT hours','b','bolt'],['otp','OT %','l','trend'],['otc','OT cost','b','money'],['abs','Absenteeism %','l','block'],['lvp','Leaves %','l','cal'],['late','Late arrival %','l','clock'],['early','Early out %','l','logout'],['avs','Actual vs std hours %','l','target'],['join','Joiners','b','add'],['ben','Total benefit','b','money'],['ded','Total deduction','b','money'],['net','Total net transfer amount','b','money']];
 const AL=['LFA','Vehicle Allowance','Relocation Allowance','Transportation Allowance','Driver Allowance','Fare Allowance','Mobile Allowance','Tardiness Reimbursment','Admin Reimbursment','Medical/OPD','Advance Salary'];
+// Har allowance ka apna month-wise trend card
+const AL_START=TR.length;
+AL.forEach((k,i)=>{const l=k.replace('Reimbursment','Reimbursement');TR.push(['al'+i,l,'b','money']);KP.push({k:'al'+i,l:l+' (PKR)',f:fC,u:0,al:1});});
 const base=()=>RAW.filter(r=>r.y==S.y&&(S.type=='All'||r.type==S.type)&&(S.co=='All'||r.co==S.co)&&(S.dept=='All'||r.dept==S.dept)&&(S.sec=='All'||r.sec==S.sec));
 const trend=b=>MN.map((_,i)=>{const a=agg(b.filter(r=>r.m==i));return has(a)?a:null});
 const fmtFor=k=>KP.find(x=>x.k==k).f;
@@ -322,7 +325,7 @@ function render(){
  if(!has(a)){$('#app').innerHTML=`<div class="msg"><b>No data for ${per} yet.</b><br>Select another month, or add this month's rows to the Google Sheet and press Refresh data.</div>`;
   $('#app').innerHTML+=`<h2>Jan–Dec trends</h2><div class="tg" id="tg"></div>`;trends(tr,cm);return}
  const prev=S.m=='ytd'?null:tr.slice(0,cm).reverse().find(Boolean);
- const kp=KP.map((x,i)=>{let d='',c='';if(false&&prev&&x.u!==undefined){const df=a[x.k]-prev[x.k];if(Math.abs(df)>1e-9){d=(df>0?'▲ ':'▼ ')+x.f(Math.abs(df))+' vs prev month';c=x.u?((df>0)==(x.u>0)?'g':'b'):''}}
+ const kp=KP.filter(x=>!x.al).map((x,i)=>{let d='',c='';if(false&&prev&&x.u!==undefined){const df=a[x.k]-prev[x.k];if(Math.abs(df)>1e-9){d=(df>0?'▲ ':'▼ ')+x.f(Math.abs(df))+' vs prev month';c=x.u?((df>0)==(x.u>0)?'g':'b'):''}}
   const ex=x.f===fC?fN(a[x.k]):x.f===fP?(isNaN(a[x.k])?'N/A':a[x.k].toFixed(2)+'%'):fN(a[x.k]),tp=x.l+': '+ex+(x.sub?'&#10;'+x.sub(a):'')+(d?'&#10;'+d:'')+'&#10;Click for full detail';
   return `<div class="k ${x.hero?'hero':''}" data-k="${x.k}" data-tip="${tp}" style="--i:${i}"><i class="ic">${I(TR.find(t=>t[0]==x.k)[3])}</i><div class="l">${x.l}</div><div class="v" data-ck="${x.k}" data-cv="${a[x.k]}">${x.f(a[x.k])}</div><div class="d ${c}">${x.sub?x.sub(a):d||'&nbsp;'}</div>${x.hero?locTiles(rs):''}</div>`}).join('');
  const grp=(by)=>{const m={};rs.forEach(r=>(m[r[by]]??=[]).push(r));return Object.entries(m).map(([k,v])=>({k,a:agg(v)})).filter(x=>has(x.a))};
@@ -340,7 +343,7 @@ function render(){
  mk('c2',{type:'doughnut',data:{labels:al.map(x=>x[0]),datasets:[{data:al.map(x=>x[1]),backgroundColor:PAL,borderWidth:0}]},options:{...base_,cutout:'62%',layout:{padding:8},plugins:{legend:{position:'bottom',labels:{color:gc,boxWidth:10,padding:8,font:{size:11}}},tooltip:{callbacks:{label:c=>{const t=c.dataset.data.reduce((q,z)=>q+z,0);return c.label+': '+fN(c.parsed)+' ('+(c.parsed/t*100).toFixed(1)+'%)'}}}}}});
 }
 function trends(tr,cm){const g=$('#tg');if(!g)return;const mu=getComputedStyle(document.body).getPropertyValue('--mu');
- g.innerHTML=TR.map(([k,l,,ic],i)=>{const v=tr[cm]?fmtFor(k)(tr[cm][k]):'–';return `<div class="c tc" data-i="${i}" style="--i:${i}" tabindex="0"><div class="t"><em class="tl"><i class="ic s">${I(ic)}</i>${l}</em><span>${v}</span></div><div class="cv"><canvas id="t${i}"></canvas></div><div class="hint">Full detail ›</div></div>`}).join('');
+ g.innerHTML=TR.map(([k,l,,ic],i)=>{const v=tr[cm]?fmtFor(k)(tr[cm][k]):'–';return (i==AL_START?'<h2 style="grid-column:1/-1">Allowance &amp; reimbursement trends <small>PKR</small></h2>':'')+`<div class="c tc" data-i="${i}" style="--i:${i}" tabindex="0"><div class="t"><em class="tl"><i class="ic s">${I(ic)}</i>${l}</em><span>${v}</span></div><div class="cv"><canvas id="t${i}"></canvas></div><div class="hint">Full detail ›</div></div>`}).join('');
  TR.forEach(([k,l,t],i)=>{const d=tr.map(x=>x?+x[k].toFixed(2):null),f=fmtFor(k),sel=S.m=='ytd'?-1:cm;
   mk('t'+i,{type:t=='b'?'bar':'line',data:{labels:MN,datasets:[{data:d,spanGaps:false,borderColor:'#2e9e5b',borderWidth:2.5,tension:.35,pointRadius:d.map((_,j)=>j==sel?5:3),pointBackgroundColor:'#2e9e5b',backgroundColor:t=='b'?d.map((_,j)=>j==sel?'#14532d':'#7fd4a0'):'rgba(46,158,91,.12)',fill:t!='b',borderRadius:4}]},
   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].label+' '+S.y,label:c=>l+': '+f(c.parsed.y)}}},scales:{x:{ticks:{color:mu,font:ctx=>({size:Math.max(4.5,Math.min(9,((ctx.chart.width-72)/12)/2.6))}),maxRotation:0,minRotation:0,autoSkip:false,padding:4},grid:{display:false}},y:{ticks:{color:mu,font:{size:10},maxTicksLimit:4},grid:{color:'rgba(120,160,135,.15)'},beginAtZero:true}}}})})}
@@ -366,7 +369,7 @@ $('#fd').onchange=e=>{S.dept=e.target.value;S.sec='All';render()};$('#fs').oncha
 $('#rs').onclick=()=>{S={...S,type:'All',co:'All',m:'latest',dept:'All',sec:'All',q:''};S.y=Math.max(...RAW.map(r=>r.y));render()};
 $('#mm').onclick=e=>{const m=e.target.dataset.m;if(m!==undefined){S.m=m=='ytd'?'ytd':+m;render()}};
 
-let CUR={},DI=0,DT='bar';const SUMK=['ot','otc','tpot','tpc','join','lv','ben','ded','net'];
+let CUR={},DI=0,DT='bar';const SUMK=['ot','otc','tpot','tpc','join','lv','ben','ded','net',...AL.map((_,i)=>'al'+i)];
 function openDet(i){DI=(i+TR.length)%TR.length;$('#dv').classList.add('on');document.body.style.overflow='hidden';drawDet()}
 function closeDet(){
  $('#dv').classList.remove('on');document.body.style.overflow='';
