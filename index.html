@@ -159,6 +159,7 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 @media(min-width:601px){.kg .k{height:72px;box-sizing:border-box}
 .kg .k.hero{padding-top:5px;padding-bottom:5px}.kg .k.hero>.l,.kg .k.hero>.v,.kg .k.hero>.d{line-height:1.2;margin:0}
 .lc{min-height:0}.lc>div{justify-content:center;padding:2px 8px;min-width:88px}.lc b{font-size:18px;line-height:1.2}.lc span{font-size:11px;line-height:1.2}}
+@media(min-width:1201px){.kg{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style></head><body>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'HR'}))"><div><h1>HR Analytics Dashboard</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
 <nav class="nav"><a class="nl on" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav><span class="vd" aria-hidden="true"></span><button class="btn p" id="rp" title="Generate PDF report"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM8 18v-5h2v5H8zm3 0v-8h2v8h-2zm3 0v-3h2v3h-2zm-1-9V3.5L18.5 9H13z"/></svg>Report</button></header>
@@ -222,7 +223,7 @@ function ingest(texts){
    const d={};AL.forEach(k=>d[k]=num(g(k)));
    if(g('Vehicle Allowance')===undefined)d['Vehicle Allowance']=num(g('Vehicle Allowance Amount'));
    const pc=(...k)=>g(...k)===undefined?null:num(g(...k));
-   Object.assign(d,{'Scheduled Hours':num(g('Schedule Working Hours','SWH')),'Actual Hours':num(g('Actual Working Hours')),'Total OT Hours':num(g('Total OT Hours')),'OT Cost':num(g('Total amount')),
+   Object.assign(d,{'Total Benefit':num(g('Total Benefit')),'Total Deduction':num(g('Total Deduction')),'Net Transfer':num(g('Total Net Transfar Amount','Total Net Transfer Amount')),'Scheduled Hours':num(g('Schedule Working Hours','SWH')),'Actual Hours':num(g('Actual Working Hours')),'Total OT Hours':num(g('Total OT Hours')),'OT Cost':num(g('Total amount')),
     'Absenteeism %':pc('Absent %','Absent Hours %'),'Leaves %':pc('Leaves %','Leave Hours %'),'Late Arrival %':pc('Late Arrival %'),'Early Out %':pc('Early Out %'),'Current Headcount':1});
    const j=tx(g('Date of Joining')).match(/^\d+-([A-Za-z]{3})-(\d{2,4})/),jp=j?mon(j[1]+' '+j[2]):null;
    d.Joiners=jp&&jp.m==p.m&&jp.y==p.y?1:0;
@@ -238,7 +239,7 @@ function agg(rs){if(!rs.length)return null;
  const types={};hc.forEach(r=>types[r.type]=(types[r.type]||0)+1);
  return{types,sched,act,cur,appr,active:appr?cur/appr*100:0,avs:sched?act/sched*100:0,ot:s('Total OT Hours'),otc:s('OT Cost'),otp:sched?s('Total OT Hours')/sched*100:0,
  tpot:s('TP Total OT Hours'),tpc:s('TP OT Cost'),tpp:sched?s('TP Total OT Hours')/sched*100:0,abs:w('Absenteeism %'),lvp:w('Leaves %'),late:w('Late Arrival %'),early:w('Early Out %'),
- join:s('Joiners'),lv:s('Leavers'),pend:s('Pending Final Settlement')}}
+ ben:s('Total Benefit'),ded:s('Total Deduction'),net:s('Net Transfer'),join:s('Joiners'),lv:s('Leavers'),pend:s('Pending Final Settlement')}}
 const has=a=>a&&(a.sched>0||a.cur>0||a.otc>0||a.tpc>0);
 const KP=[
 {k:'cur',l:'Current headcount',f:fN,u:1,hero:1,sub:a=>Object.entries(a.types).map(([t,n])=>t+' '+fN(n)).join(' · ')},
@@ -250,7 +251,10 @@ const KP=[
 {k:'late',l:'Late arrival',f:fP,u:-1},
 {k:'early',l:'Early out',f:fP,u:-1},
 {k:'avs',l:'Actual vs std hours',f:fP,u:1},
-{k:'join',l:'Joiners',f:fN,u:1},];
+{k:'join',l:'Joiners',f:fN,u:1},
+{k:'ben',l:'Total benefit (PKR)',f:fC,u:0},
+{k:'ded',l:'Total deduction (PKR)',f:fC,u:0},
+{k:'net',l:'Net transfer (PKR)',f:fC,u:0},];
 const IC={pin:'M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z',people:'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z',
 check:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
 block:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM4 12c0-4.42 3.58-8 8-8 1.85 0 3.55.63 4.9 1.69L5.69 16.9C4.63 15.55 4 13.85 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.69L18.31 7.1C19.37 8.45 20 10.15 20 12c0 4.42-3.58 8-8 8z',
@@ -269,7 +273,7 @@ walk:'M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8
 doc:'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'};
 const I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
-const TR=[['cur','Headcount','b','people'],['ot','Total OT hours','b','bolt'],['otp','OT %','l','trend'],['otc','OT cost','b','money'],['abs','Absenteeism %','l','block'],['lvp','Leaves %','l','cal'],['late','Late arrival %','l','clock'],['early','Early out %','l','logout'],['avs','Actual vs std hours %','l','target'],['join','Joiners','b','add']];
+const TR=[['cur','Headcount','b','people'],['ot','Total OT hours','b','bolt'],['otp','OT %','l','trend'],['otc','OT cost','b','money'],['abs','Absenteeism %','l','block'],['lvp','Leaves %','l','cal'],['late','Late arrival %','l','clock'],['early','Early out %','l','logout'],['avs','Actual vs std hours %','l','target'],['join','Joiners','b','add'],['ben','Total benefit','b','money'],['ded','Total deduction','b','money'],['net','Total net transfer amount','b','money']];
 const AL=['LFA','Vehicle Allowance','Relocation Allowance','Transportation Allowance','Driver Allowance','Fare Allowance','Mobile Allowance','Tardiness Reimbursment','Admin Reimbursment','Medical/OPD','Advance Salary'];
 const base=()=>RAW.filter(r=>r.y==S.y&&(S.type=='All'||r.type==S.type)&&(S.co=='All'||r.co==S.co)&&(S.dept=='All'||r.dept==S.dept)&&(S.sec=='All'||r.sec==S.sec));
 const trend=b=>MN.map((_,i)=>{const a=agg(b.filter(r=>r.m==i));return has(a)?a:null});
@@ -354,7 +358,7 @@ $('#fd').onchange=e=>{S.dept=e.target.value;S.sec='All';render()};$('#fs').oncha
 $('#rs').onclick=()=>{S={...S,type:'All',co:'All',m:'latest',dept:'All',sec:'All',q:''};S.y=Math.max(...RAW.map(r=>r.y));render()};
 $('#mm').onclick=e=>{const m=e.target.dataset.m;if(m!==undefined){S.m=m=='ytd'?'ytd':+m;render()}};
 
-let CUR={},DI=0,DT='bar';const SUMK=['ot','otc','tpot','tpc','join','lv'];
+let CUR={},DI=0,DT='bar';const SUMK=['ot','otc','tpot','tpc','join','lv','ben','ded','net'];
 function openDet(i){DI=(i+TR.length)%TR.length;$('#dv').classList.add('on');document.body.style.overflow='hidden';drawDet()}
 function closeDet(){
  $('#dv').classList.remove('on');document.body.style.overflow='';
