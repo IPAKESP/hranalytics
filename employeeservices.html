@@ -62,12 +62,24 @@ table{border-collapse:collapse;width:100%;font-size:13px}th{position:sticky;top:
 .g2b{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:900px){.g2b{grid-template-columns:1fr}main{padding:10px 14px}.dv.on{grid-template-columns:1fr;grid-template-rows:auto 1fr}.dside{flex-direction:row;border-right:0;border-bottom:1px solid var(--bd);overflow-x:auto}.ds{white-space:nowrap;gap:10px}.dmain{padding:14px}.bar{position:static}#mm{flex-basis:100%;border-left:0;padding-left:0;margin-left:0;margin-top:6px}.bl{grid-template-columns:100px 1fr 58px}}
 @media(prefers-reduced-motion:no-preference){.k,.c{animation:up .4s backwards;animation-delay:calc(var(--i,0)*35ms)}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:var(--pl)}
+.seg button{border:0;background:none;color:var(--tx);padding:5px 14px;border-radius:8px;font:600 12.5px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.seg{position:relative}.seg button{position:relative;z-index:1;transition:color .3s}.seg button.on{color:#fff}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:8px;background:var(--pr);box-shadow:0 2px 8px rgba(20,83,45,.3)}
+.seg.go .thumb{transition:transform .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){.seg.go .thumb,.seg button{transition:none}}
+.dd{position:relative}.dd>button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:120px;max-width:190px;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sf2);color:var(--tx);font:500 12.5px Figtree,sans-serif;cursor:pointer}
+.dd>button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd.open>button,.dd.sel>button{border-color:var(--pr)}
+.ddp{display:none;position:absolute;left:0;top:calc(100% + 6px);min-width:210px;max-height:280px;overflow:auto;padding:5px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);z-index:30}
+.dd.open .ddp{display:block}.ddp label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:12.5px;color:var(--tx);font-weight:500;cursor:pointer;white-space:nowrap}
+.ddp label:hover{background:var(--pl)}.ddp input{accent-color:var(--pr)}.ddp label.no{opacity:.5}
+.seg,.dd>button{height:32px}.ddp label.no{cursor:default}.ddp hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
 </style></head><body>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'HR'}))"><div><h1>Employee Services</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
 <nav class="nav"><a class="nl" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl on" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav></header>
 <main>
 <div class="err" id="er"></div><div class="warn" id="wn"></div>
-<div class="bar"><div class="f"><label>Company</label><select id="fc"></select></div><div class="f"><label>Year</label><select id="fy"></select></div><div class="f"><label>Round</label><select id="fr"></select></div><div class="f"><label>Date</label><input type="date" id="fd"><button class="btn" id="fx" title="Clear date" aria-label="Clear date">✕</button></div><button class="btn" id="rs">Reset</button><div id="mm"><span class="mlab">Month</span></div></div>
+<div class="bar"><div class="f"><label>Company</label><div class="seg" id="fc" role="group" aria-label="Company"></div></div><div class="f"><label for="fy">Year</label><select id="fy"></select></div><div class="f"><label>Round</label><div class="dd" id="fr"></div></div><div class="f"><label>Month</label><div class="dd" id="fm"></div></div><div class="f"><label for="fd">Date</label><input type="date" id="fd"><button class="btn" id="fx" title="Clear date" aria-label="Clear date">✕</button></div><button class="btn" id="rs">Reset</button></div>
 <div id="app"><div class="msg">Loading…</div></div>
 </main>
 <div id="dv" class="dv"></div>
@@ -102,7 +114,7 @@ bus:'M4 16c0 .88.39 1.67 1 2.22V20a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h8v1a1 1 0 0 
 const I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]||IC.doc}"/></svg>`;
 const pIc=k=>/transport/.test(k)?'bus':/house/.test(k)?'home':/mess/.test(k)?'food':'doc';
 
-let SKIP={},SUB=[],AREA=[],S={co:'All',y:0,rd:'All',m:'latest',dt:'All'},CH={},CUR={},DI=0,PTS=[];
+let SKIP={},SUB=[],AREA=[],S={co:'All',y:0,rd:[],m:'latest',dt:'All'},CH={},CUR={},DI=0,PTS=[];
 
 /* ---------- CSV ---------- */
 function parseCSV(t){const r=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);r.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);r.push(row)}return r}
@@ -123,16 +135,17 @@ function ingest(sub,area){
 function defY(){const ys=SUB.map(r=>r.y),cy=new Date().getFullYear();return ys.includes(cy)?cy:Math.max(...ys)}
 
 /* ---------- filters / stats ---------- */
-const base=(o={})=>{const s={...S,...o};return SUB.filter(r=>r.y==s.y&&(s.co=='All'||r.co==s.co)&&(s.rd=='All'||r.round==s.rd))};
-const monthRows=rs=>{const x=S.m=='ytd'?rs:rs.filter(r=>r.m==CUR.cm);return S.dt=='All'?x:x.filter(r=>r.day==S.dt)};
+const base=(o={})=>{const s={...S,...o};return SUB.filter(r=>r.y==s.y&&(s.co=='All'||r.co==s.co)&&(!s.rd.length||s.rd.includes(r.round)))};
+const inM=m=>S.m=='ytd'||(Array.isArray(S.m)?S.m.includes(m):m==CUR.cm),multi=()=>S.m=='ytd'||(Array.isArray(S.m)&&S.m.length>1);
+const monthRows=rs=>{const x=rs.filter(r=>inM(r.m));return S.dt=='All'?x:x.filter(r=>r.day==S.dt)};
 const sel=(o={})=>monthRows(base(o));
 function series(rs){const dm={};rs.forEach(r=>(dm[r.day]??=[]).push(r.sc));let days;
- if(S.m=='ytd')days=Object.keys(dm).sort();else{const n=new Date(S.y,CUR.cm+1,0).getDate();days=Array.from({length:n},(_,i)=>S.y+'-'+pad(CUR.cm+1)+'-'+pad(i+1))}
- return{days,labels:days.map(d=>S.m=='ytd'?(+d.slice(8))+' '+MN[+d.slice(5,7)-1]:+d.slice(8)),vals:days.map(d=>dm[d]?avg(dm[d]):null),ns:days.map(d=>dm[d]?dm[d].length:0)}}
+ if(multi())days=Object.keys(dm).sort();else{const n=new Date(S.y,CUR.cm+1,0).getDate();days=Array.from({length:n},(_,i)=>S.y+'-'+pad(CUR.cm+1)+'-'+pad(i+1))}
+ return{days,labels:days.map(d=>multi()?(+d.slice(8))+' '+MN[+d.slice(5,7)-1]:+d.slice(8)),vals:days.map(d=>dm[d]?avg(dm[d]):null),ns:days.map(d=>dm[d]?dm[d].length:0)}}
 function stat(rs){const s=series(rs),v=s.vals.filter(x=>x!=null);
  return{n:rs.length,a:avg(rs.map(r=>r.sc)),s,dn:v.length,below:v.filter(x=>x<TARGET).length,best:v.length?Math.max(...v):null,worst:v.length?Math.min(...v):null}}
 function areaStats(pk,o={}){const s={...S,...o},m={};
- AREA.filter(r=>r.pk==pk&&r.y==s.y&&(s.co=='All'||r.co==s.co)&&(s.rd=='All'||r.round==s.rd)&&(S.m=='ytd'||r.m==CUR.cm)&&(S.dt=='All'||r.day==S.dt)).forEach(r=>{const a=m[r.area]??={y:0,p:0,n:0};a.y+=r.yes;a.p+=r.part;a.n+=r.no});
+ AREA.filter(r=>r.pk==pk&&r.y==s.y&&(s.co=='All'||r.co==s.co)&&(!s.rd.length||s.rd.includes(r.round))&&inM(r.m)&&(S.dt=='All'||r.day==S.dt)).forEach(r=>{const a=m[r.area]??={y:0,p:0,n:0};a.y+=r.yes;a.p+=r.part;a.n+=r.no});
  return Object.entries(m).map(([k,a])=>{const t=a.y+a.p+a.n;return{k,v:t?(a.y+a.p*.5)/t*100:null,n:t}}).filter(x=>x.v!=null).sort((x,y)=>x.v-y.v)}
 const pill=v=>v==null?'–':`<span class="pill ${v>=TARGET?'l':'h'}">${fP(v)}</span>`;
 const cls=v=>v==null?'':v>=TARGET?'g':'b';
@@ -141,30 +154,47 @@ const bl=(arr,lim)=>{const A=lim?arr.slice(0,lim):arr;return A.length?A.map(x=>`
 /* ---------- planned rounds vs completed ---------- */
 function elapsedDays(){const t=new Date();t.setHours(0,0,0,0);let a,z;
  if(S.dt!='All'){const [y,m,d]=S.dt.split('-').map(Number);a=z=new Date(y,m-1,d)}
- else if(S.m=='ytd'){a=new Date(S.y,0,1);z=new Date(S.y,11,31)}
+ else if(multi()){a=new Date(S.y,0,1);z=new Date(S.y,11,31)}
  else{a=new Date(S.y,CUR.cm,1);z=new Date(S.y,CUR.cm+1,0)}
- if(z>t)z=t;const out=[];for(let d=new Date(a);d<=z;d.setDate(d.getDate()+1))if(!(OFF_SUNDAYS&&d.getDay()==0))out.push(dstr({y:d.getFullYear(),m:d.getMonth(),d:d.getDate()}));return out}
-function planPerDay(pk){return PERSONS*(S.rd=='All'?(RPP[pk]??2):1)}
+ if(z>t)z=t;const out=[];for(let d=new Date(a);d<=z;d.setDate(d.getDate()+1))if(!(OFF_SUNDAYS&&d.getDay()==0)&&(S.dt!='All'||inM(d.getMonth())))out.push(dstr({y:d.getFullYear(),m:d.getMonth(),d:d.getDate()}));return out}
+function planPerDay(pk){return PERSONS*(S.rd.length?Math.min(S.rd.length,RPP[pk]??2):(RPP[pk]??2))}
 function roundStats(pk,rs){const per=planPerDay(pk),days=elapsedDays(),cnt={};rs.forEach(r=>cnt[r.day]=(cnt[r.day]||0)+1);
  return{per,days,cnt,planned:per*days.length,done:days.reduce((t,d)=>t+(cnt[d]||0),0),nd:days.reduce((t,d)=>t+Math.max(0,per-(cnt[d]||0)),0)}}
 
 /* ---------- ui ---------- */
 const uniq=a=>[...new Set(a)].sort();
 function fill(id,vals,cur,all){$(id).innerHTML=(all?'<option>All</option>':'')+vals.map(v=>`<option ${v==cur?'selected':''}>${v}</option>`).join('')}
-function filters(){fill('#fc',uniq(SUB.map(r=>r.co)),S.co,1);fill('#fy',uniq(SUB.map(r=>r.y)),S.y);fill('#fr',uniq(SUB.map(r=>r.round).filter(Boolean)),S.rd,1)}
-function months(av){$('#mm').innerHTML='<span class="mlab">Month</span>'+MN.map((m,i)=>`<button class="mp ${av.has(i)?'':'no'} ${S.m!='ytd'&&i==CUR.cm?'on':''}" data-m="${i}">${m}</button>`).join('')+`<button class="mp ${S.m=='ytd'?'on':''}" data-m="ytd">Full year</button>`}
+function segDraw(cos){
+ const rank=v=>/ipak/i.test(v)?0:/hrsg/i.test(v)?1:2,list=['All',...cos.filter(Boolean).sort((a,b)=>rank(a)-rank(b))],e=$('#fc'),key=list.join('|');
+ if(e.dataset.key!==key){e.dataset.key=key;e.innerHTML='<i class="thumb" aria-hidden="true"></i>'+list.map(v=>`<button type="button" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+ segMove();
+}
+function segMove(){const e=$('#fc'),t=e.querySelector('.thumb');if(!t)return;
+ e.querySelectorAll('button').forEach(b=>{const on=b.dataset.v==S.co;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  if(on){t.style.width=b.offsetWidth+'px';t.style.transform=`translateX(${b.offsetLeft}px)`}});
+ if(!e.classList.contains('go'))requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('go')))}
+function ddDraw(id,text,active,html){const e=$(id),y=e.querySelector('.ddp')?.scrollTop||0;e.classList.toggle('sel',active);
+ e.innerHTML=`<button type="button" aria-haspopup="true"><span>${esc(text)}</span><span aria-hidden="true">▾</span></button><div class="ddp">${html}</div>`;e.querySelector('.ddp').scrollTop=y}
+function filters(){
+ segDraw(uniq(SUB.map(r=>r.co)));fill('#fy',uniq(SUB.map(r=>r.y)),S.y);
+ const v=uniq(SUB.map(r=>r.round).filter(Boolean)),x=S.rd;
+ ddDraw('#fr',!x.length?'All':x.length==1?x[0]:x.length+' selected',x.length>0,`<label><input type="checkbox" data-all ${x.length?'':'checked'}>All</label>`+v.map(r=>`<label><input type="checkbox" value="${esc(r)}" ${x.includes(r)?'checked':''}>${esc(r)}</label>`).join(''));
+}
+function months(av){const m=S.m,text=m=='ytd'?'Full year':m=='latest'?'Latest ('+MN[CUR.cm]+')':m.length==1?MN[m[0]]:m.length+' months';
+ ddDraw('#fm',text,m!='latest',`<label><input type="radio" name="mq" value="latest" ${m=='latest'?'checked':''}>Latest month</label><label><input type="radio" name="mq" value="ytd" ${m=='ytd'?'checked':''}>Full year</label><hr>`
+ +MN.map((n,i)=>{const on=m!='ytd'&&inM(i);return `<label class="${av.has(i)?'':'no'}"><input type="checkbox" value="${i}" ${on?'checked':''} ${av.has(i)||on?'':'disabled'}>${n}</label>`}).join(''))}
 function mk(id,cfg){if(CH[id])CH[id].destroy();const e=document.getElementById(id);if(e)CH[id]=new Chart(e,cfg)}
 function destroy(){Object.keys(CH).forEach(k=>{try{CH[k].destroy()}catch(e){}delete CH[k]})}
 function dailyCfg(st,name,big){const s=st.s,v=s.vals.filter(x=>x!=null),mn=(!big&&CUR.ymin!=null)?CUR.ymin:Math.max(0,Math.floor((Math.min(...v,TARGET)-5)/5)*5),mu=getComputedStyle(document.body).getPropertyValue('--mu');
  return{type:'bar',data:{labels:s.labels,datasets:[{label:name,data:s.vals,backgroundColor:s.vals.map(x=>x==null?'transparent':okc(x)),borderRadius:4,order:2},{type:'line',label:'Target '+TARGET+'%',data:s.labels.map(()=>TARGET),borderColor:'#14532d',borderDash:[6,4],borderWidth:1.5,pointRadius:0,order:1}]},
  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>s.days[i[0].dataIndex],label:c=>c.datasetIndex==0?(c.parsed.y==null?'No submission':'SLA: '+fP(c.parsed.y)+' ('+s.ns[c.dataIndex]+' submission'+(s.ns[c.dataIndex]>1?'s':'')+')'):c.dataset.label}}},
- scales:{x:{ticks:{color:mu,maxRotation:0,minRotation:0,autoSkip:S.m=='ytd',maxTicksLimit:S.m=='ytd'?(big?40:16):40,font:{size:big?11:9},padding:4},grid:{display:false}},y:{min:mn,max:100,ticks:{color:mu,callback:v=>v+'%'},grid:{color:'rgba(120,160,135,.15)'}}}}}}
+ scales:{x:{ticks:{color:mu,maxRotation:0,minRotation:0,autoSkip:multi(),maxTicksLimit:multi()?(big?40:16):40,font:{size:big?11:9},padding:4},grid:{display:false}},y:{min:mn,max:100,ticks:{color:mu,callback:v=>v+'%'},grid:{color:'rgba(120,160,135,.15)'}}}}}}
 
 function render(){
  destroy();filters();
- const b=base(),av=new Set(b.map(r=>r.m));const nm=new Date().getMonth();CUR.cm=S.m=='latest'?(av.has(nm)?nm:av.size?Math.max(...av):nm):S.m=='ytd'?(av.size?Math.max(...av):0):+S.m;months(av);
- if(S.dt!='All'&&S.m!='ytd'&&+S.dt.slice(5,7)-1!=CUR.cm)S.dt='All';$('#fd').value=S.dt=='All'?'':S.dt;
- const per=S.dt!='All'?S.dt:S.m=='ytd'?'Jan–Dec '+S.y:MN[CUR.cm]+' '+S.y,rs=monthRows(b),scope=(S.co=='All'?'All companies':S.co)+(S.rd!='All'?' · '+S.rd:'');CUR.per=per;CUR.scope=scope;
+ const b=base(),av=new Set(b.map(r=>r.m));const nm=new Date().getMonth();CUR.cm=Array.isArray(S.m)?Math.max(...S.m):S.m=='latest'?(av.has(nm)?nm:av.size?Math.max(...av):nm):av.size?Math.max(...av):0;months(av);
+ if(S.dt!='All'&&!inM(+S.dt.slice(5,7)-1))S.dt='All';$('#fd').value=S.dt=='All'?'':S.dt;
+ const per=S.dt!='All'?S.dt:S.m=='ytd'?'Jan–Dec '+S.y:(Array.isArray(S.m)?S.m.map(i=>MN[i]).join(', '):MN[CUR.cm])+' '+S.y,rs=monthRows(b),scope=(S.co=='All'?'All companies':S.co)+(S.rd.length?' · '+S.rd.join(', '):'');CUR.per=per;CUR.scope=scope;
  if(!rs.length){$('#app').innerHTML=`<div class="msg"><b>No submissions for ${per} yet.</b><br>Choose another month or date, or reload the page once data comes in.</div>`;return}
  const all=stat(rs),ps=PTS.map(p=>{const x=rs.filter(r=>r.pk==p.k);return{...p,st:stat(x),rd:roundStats(p.k,x)}});CUR.ps=ps;
  const rt={planned:ps.reduce((t,p)=>t+p.rd.planned,0),done:ps.reduce((t,p)=>t+p.rd.done,0),nd:ps.reduce((t,p)=>t+p.rd.nd,0)};
@@ -188,7 +218,7 @@ function closeDet(){$('#dv').classList.remove('on');document.body.style.overflow
 function drawDet(){
  const p=CUR.ps[DI],{per,scope}=CUR,rs=sel().filter(r=>r.pk==p.k),st=stat(rs),s=st.s,RD=roundStats(p.k,rs);
  const byCo=uniq(sel({co:'All'}).filter(r=>r.pk==p.k).map(r=>r.co)).map(c=>({k:c,v:avg(sel({co:'All'}).filter(r=>r.pk==p.k&&r.co==c).map(r=>r.sc))})).filter(x=>x.v!=null);
- const byRd=uniq(sel({rd:'All'}).filter(r=>r.pk==p.k).map(r=>r.round)).map(c=>({k:c||'–',v:avg(sel({rd:'All'}).filter(r=>r.pk==p.k&&r.round==c).map(r=>r.sc))})).filter(x=>x.v!=null);
+ const byRd=uniq(sel({rd:[]}).filter(r=>r.pk==p.k).map(r=>r.round)).map(c=>({k:c||'–',v:avg(sel({rd:[]}).filter(r=>r.pk==p.k&&r.round==c).map(r=>r.sc))})).filter(x=>x.v!=null);
  const d=st.a-TARGET,ar=areaStats(p.k);
  const stats=[['Achieved SLA',fP(st.a),cls(st.a)=='g'?'ug':cls(st.a)=='b'?'ub':''],['Vs target '+TARGET+'%',st.a==null?'–':(d>=0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+' pts',d>=0?'ug':'ub'],['Planned rounds',fN(RD.planned),''],['Completed',fN(RD.done),''],['Not completed',fN(RD.nd),RD.nd?'ub':'ug'],['Days with data',st.dn,''],['Days below target',st.below,st.below?'ub':'ug']];
  const dsum={};rs.forEach(r=>(dsum[r.day]??=[]).push(r.sc));const trs=RD.days.slice().reverse().map(dy=>{const n=RD.cnt[dy]||0,nc=Math.max(0,RD.per-n),v=dsum[dy]?avg(dsum[dy]):null;return `<tr><td>${dy}</td><td>${n}</td><td>${RD.per}</td><td style="color:${nc?'var(--bad)':'var(--ok)'};font-weight:700">${nc}</td><td>${fP(v)}</td><td>${pill(v)}</td></tr>`}).join('');
@@ -210,11 +240,17 @@ document.addEventListener('keydown',e=>{const on=$('#dv').classList.contains('on
  if(e.key=='Escape')closeDet();else if(e.key=='ArrowRight'){DI=(DI+1)%CUR.ps.length;drawDet()}else if(e.key=='ArrowLeft'){DI=(DI-1+CUR.ps.length)%CUR.ps.length;drawDet()}});
 
 /* ---------- events ---------- */
-$('#fc').onchange=e=>{S.co=e.target.value;render()};$('#fy').onchange=e=>{S.y=+e.target.value;render()};$('#fr').onchange=e=>{S.rd=e.target.value;render()};
-$('#fd').onchange=e=>{const v=e.target.value;if(!v)S.dt='All';else{S.dt=v;S.y=+v.slice(0,4);S.m=+v.slice(5,7)-1}render()};
+let segT;
+$('#fc').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!=S.co){S.co=b.dataset.v;segMove();clearTimeout(segT);segT=setTimeout(render,380)}};
+addEventListener('resize',segMove);document.fonts?.ready.then(segMove);
+$('#fy').onchange=e=>{S.y=+e.target.value;render()};
+$('#fr').onchange=e=>{S.rd=e.target.hasAttribute('data-all')?[]:[...$('#fr').querySelectorAll('input[value]:checked')].map(i=>i.value);render()};
+$('#fm').onchange=e=>{if(e.target.type=='radio')S.m=e.target.value;else{const v=[...$('#fm').querySelectorAll('input[type=checkbox]:checked')].map(i=>+i.value);S.m=v.length?v:'latest'}S.dt='All';render()};
+document.addEventListener('click',e=>{const d=e.target.closest('.dd');document.querySelectorAll('.dd.open').forEach(x=>{if(x!==d)x.classList.remove('open')});if(d&&e.target.closest('.dd>button'))d.classList.toggle('open')});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open'))});
+$('#fd').onchange=e=>{const v=e.target.value;if(!v)S.dt='All';else{S.dt=v;S.y=+v.slice(0,4);S.m=[+v.slice(5,7)-1]}render()};
 $('#fx').onclick=()=>{S.dt='All';render()};
-$('#rs').onclick=()=>{S={co:'All',y:defY(),rd:'All',m:'latest',dt:'All'};render()};
-$('#mm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.classList.contains('no'))return;const m=b.dataset.m;S.m=m=='ytd'?'ytd':+m;S.dt='All';render()};
+$('#rs').onclick=()=>{S={co:'All',y:defY(),rd:[],m:'latest',dt:'All'};render()};
 
 /* ---------- load ---------- */
 /* Sources are tried in order until one returns the right columns:
