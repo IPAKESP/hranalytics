@@ -5,8 +5,6 @@
 <link rel="apple-touch-icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <style>
 :root{--bg:#eef8f0;--sf:#fff;--sf2:#f5fbf6;--bd:#d5ebda;--tx:#133524;--mu:#5b7a66;--pr:#2e9e5b;--pd:#14532d;--pl:#cdeed8;--bad:#d4543a;--ok:#1f8a4c;--sh:0 1px 2px rgba(20,83,45,.06),0 6px 20px rgba(20,83,45,.05)}
 [data-theme=dark]{--bg:#0e1a13;--sf:#15251c;--sf2:#1a2d22;--bd:#25402f;--tx:#e3f3e8;--mu:#8fb09b;--pr:#4fcb84;--pd:#9be3b8;--pl:#1f3a2a;--bad:#ff7a60;--ok:#4fcb84;--sh:none}
@@ -166,7 +164,7 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 .kg{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:600px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style></head><body>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'HR'}))"><div><h1>Admin Services Dashboard</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
-<nav class="nav"><a class="nl" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl on" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav><span class="vd" aria-hidden="true"></span><input type="search" id="eq" placeholder="Employee ID" aria-label="Employee ID" style="width:140px"><button class="btn" id="eb">Search</button><button class="btn p" id="rp" title="Generate PDF report"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM8 18v-5h2v5H8zm3 0v-8h2v8h-2zm3 0v-3h2v3h-2zm-1-9V3.5L18.5 9H13z"/></svg>Report</button></header>
+<nav class="nav"><a class="nl" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl on" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav></header>
 <main>
 <div class="err" id="er"></div>
 <div class="bar">
@@ -174,29 +172,7 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 <div id="app"><div class="msg">Loading…</div></div>
 </main>
 <div id="dv" class="dv"></div>
-<div class="rm" id="em"><div class="rb" role="dialog" aria-label="Employee details" style="max-width:820px" id="ebx"></div></div>
-<div class="rm" id="rm"><div class="rb" role="dialog" aria-label="Generate report">
-<div class="row" style="justify-content:space-between"><h2 class="rh"><i class="ic"><svg class="ri" viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM8 18v-5h2v5H8zm3 0v-8h2v8h-2zm3 0v-3h2v3h-2zm-1-9V3.5L18.5 9H13z"/></svg></i>Generate PDF report</h2><button class="btn" id="rx">Close ✕</button></div>
-<div class="sub" style="margin:4px 0 14px">Pick a company and tick one or more departments and sections. Leave everything on "All" for the overall report.</div>
-<div class="rg">
-<div class="f"><label for="rty">Employee type</label><select id="rty"></select></div>
-<div class="f"><label for="rco">Company</label><select id="rco"></select></div>
-<div class="f"><label for="ry">Year</label><select id="ry"></select></div>
-<div class="f"><label>Department</label><div class="ms" id="rd"></div></div>
-<div class="f"><label>Section</label><div class="ms" id="rs2"></div></div>
-<div class="f"><label for="rm2">Period</label><select id="rm2"></select></div>
-<div class="f"><label for="rt">Report title (optional)</label><input type="text" id="rt" placeholder="Admin Services Report"></div>
-</div>
-<h3>Include in report</h3>
-<div class="rg" id="rinc">
-<label class="ick"><input type="checkbox" data-inc="kpi" checked>Key metrics summary</label>
-<label class="ick"><input type="checkbox" data-inc="trend" checked>Month-wise trend charts</label>
-<label class="ick"><input type="checkbox" data-inc="mon" checked>Month-by-month table</label>
-<label class="ick"><input type="checkbox" data-inc="dept" checked>Department breakdown</label>
-<label class="ick"><input type="checkbox" data-inc="sec" checked>Section breakdown</label>
-</div>
-<div class="row" style="margin-top:18px"><button class="btn" id="rall">Overall report (all, full year)</button><span class="sp"></span><button class="btn p" id="rgo">Generate PDF</button></div>
-</div></div>
+
 
 <script>
 // Apps Script ka Web app URL neeche quotes ke andar paste karein (/exec par khatam hota hai)
@@ -414,98 +390,6 @@ document.addEventListener('mousemove',e=>{if(tip.style.display!='block'||tip.dat
 document.addEventListener('mouseout',e=>{if(!e.relatedTarget)tip.style.display='none'});
 /* ===== PDF report ===== */
 const RC=[['Co. vehicles','cmv',fN],['Fuel users','fuel',fN],['Fuel limit','lim',fN],['Transport','tu',fN],['General','gen',fN],['Shift','shf',fN]];
-const rpU=a=>[...new Set(a)].sort();
-const rpSel=(id,vals,cur,all)=>{$(id).innerHTML=(all?'<option>All</option>':'')+vals.map(v=>`<option ${v==cur?'selected':''}>${v}</option>`).join('')};
-let RDs=[],RSs=[];
-const rpEsc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-function rpMS(id,vals,sel,noun){const el=$(id),open=el.classList.contains('open');
- const t=!sel.length?'All '+noun:sel.length==1?sel[0]:sel.length+' '+noun+' selected';
- el.className='ms'+(open?' open':'');
- el.innerHTML=`<button type="button" class="msb"><span>${rpEsc(t)}</span><span aria-hidden="true">▾</span></button><div class="msp"><label class="ick"><input type="checkbox" data-all ${sel.length?'':'checked'}>All ${noun}</label>${vals.map(v=>`<label class="ick"><input type="checkbox" value="${rpEsc(v)}" ${sel.includes(v)?'checked':''}>${rpEsc(v)}</label>`).join('')}</div>`}
-const rpRd=()=>({type:$('#rty').value,co:$('#rco').value,y:+$('#ry').value,dept:RDs,sec:RSs,m:$('#rm2').value,title:$('#rt').value.trim()});
-function rpOpts(k){
- rpSel('#rty',rpU(RAW.map(r=>r.type)),k.type,1);rpSel('#rco',rpU(RAW.map(r=>r.co)),k.co,1);rpSel('#ry',rpU(RAW.map(r=>r.y)),k.y);
- const r1=RAW.filter(r=>k.co=='All'||r.co==k.co),dl=rpU(r1.map(r=>r.dept));
- RDs=(k.dept||[]).filter(d=>dl.includes(d));
- const sl=rpU(r1.filter(r=>!RDs.length||RDs.includes(r.dept)).map(r=>r.sec));
- RSs=(k.sec||[]).filter(x=>sl.includes(x));
- rpMS('#rd',dl,RDs,'departments');rpMS('#rs2',sl,RSs,'sections');
- const ms=new Set(RAW.filter(r=>r.y==k.y).map(r=>r.m));
- $('#rm2').innerHTML='<option value="latest">Latest month</option>'+MN.map((m,i)=>ms.has(i)?`<option value="${i}">${m} ${k.y}</option>`:'').join('')+'<option value="ytd">Full year (all months)</option>';
- $('#rm2').value=String(k.m);if($('#rm2').value!==String(k.m))$('#rm2').value='latest'}
-function rpOpen(){if(!RAW.length)return;rpOpts({type:S.type,co:S.co,y:S.y,dept:S.dept=='All'?[]:[S.dept],sec:S.sec=='All'?[]:[S.sec],m:S.m});$('#rm').classList.add('on')}
-function rpClose(){$('#rm').classList.remove('on')}
-function rpLogo(){return new Promise(res=>{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);res({d:c.toDataURL('image/png'),w:Math.min(120,34*i.naturalWidth/i.naturalHeight)})}catch(e){res(null)}};i.onerror=()=>res(null);i.src='logo.png'})}
-function rpChart(tr,k,t,sel){
- const c=document.createElement('canvas');c.width=750;c.height=330;const d=tr.map(x=>x?+x[k].toFixed(2):null),f=fmtFor(k);
- const ch=new Chart(c,{type:t=='b'?'bar':'line',data:{labels:MN,datasets:[{data:d,borderColor:'#2e9e5b',borderWidth:4,tension:.35,pointRadius:d.map((_,j)=>j==sel?8:4),pointBackgroundColor:'#2e9e5b',backgroundColor:t=='b'?d.map((_,j)=>j==sel?'#14532d':'#7fd4a0'):'rgba(46,158,91,.15)',fill:t!='b',borderRadius:6}]},
- options:{responsive:false,animation:false,devicePixelRatio:1,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{ticks:{font:{size:16},color:'#5b7a66',maxRotation:0,minRotation:0,autoSkip:false},grid:{display:false}},y:{beginAtZero:true,ticks:{font:{size:18},color:'#5b7a66',maxTicksLimit:5,callback:v=>f(v)},grid:{color:'rgba(120,160,135,.25)'}}}}});
- const u=c.toDataURL('image/png');ch.destroy();return u}
-async function rpGen(){
- if(!(window.jspdf&&window.jspdf.jsPDF)){alert('PDF library load nahi hui. Internet check karke page refresh karein.');return}
- const o=rpRd(),inc={};document.querySelectorAll('#rinc input[data-inc]').forEach(c=>inc[c.dataset.inc]=c.checked);
- const b=RAW.filter(r=>r.y==o.y&&(o.type=='All'||r.type==o.type)&&(o.co=='All'||r.co==o.co)&&(!o.dept.length||o.dept.includes(r.dept))&&(!o.sec.length||o.sec.includes(r.sec)));
- const tr=trend(b);let last=-1;tr.forEach((x,i)=>{if(x)last=i});
- if(last<0){alert('Is selection ke liye data nahi mila. Filters badal kar dobara try karein.');return}
- const ytd=o.m=='ytd',cm=(o.m=='latest'||ytd)?last:+o.m,rs=ytd?b:b.filter(r=>r.m==cm),a=agg(rs);
- if(!has(a)){alert('Is month ka data maujood nahi hai. Koi aur month chunein.');return}
- const btn=$('#rgo');btn.disabled=true;btn.textContent='Generating…';await new Promise(r=>setTimeout(r,30));
- try{
- const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
- const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=36,G=[20,83,45],G2=[46,158,91];
- const lst=(a,n)=>!a.length?'All '+n:a.length<=3?a.join(', '):a.length+' '+n+' selected',scope=[o.type=='All'?'All employee types':o.type,o.co=='All'?'All companies':o.co,lst(o.dept,'departments'),lst(o.sec,'sections')].join(' | ');
- const per=ytd?`${MN[tr.findIndex(Boolean)]}-${MN[last]} ${o.y}`:`${MN[cm]} ${o.y}`;
- const logo=await rpLogo();let x0=M;if(logo){doc.addImage(logo.d,'PNG',M,20,logo.w,34);x0=M+logo.w+14}
- doc.setFont('helvetica','bold').setFontSize(20).setTextColor(...G).text(o.title||'Admin Services Report',x0,38);
- doc.setFont('helvetica','normal').setFontSize(10).setTextColor(90,120,102).text(scope,x0,54);
- doc.text(`Period: ${per}   |   Generated: ${new Date().toLocaleString()}`,x0,67);
- doc.setDrawColor(...G2).setLineWidth(1.5).line(M,76,W-M,76);let y=94;
- const need=h=>{if(y+h>H-44){doc.addPage();y=M}};
- const H2=(t,min=70)=>{need(min);doc.setFont('helvetica','bold').setFontSize(13).setTextColor(...G).text(t,M,y);y+=7;doc.setDrawColor(205,238,216).setLineWidth(1).line(M,y,W-M,y);y+=10};
- const TB=o2=>{const {styles,...rest}=o2;need(60);doc.autoTable({startY:y,margin:{left:M,right:M,bottom:44},theme:'grid',styles:{font:'helvetica',fontSize:8.5,cellPadding:3,lineColor:[213,235,218],lineWidth:.5,textColor:[19,53,36],...(styles||{})},headStyles:{fillColor:G,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,251,246]},...rest});y=doc.lastAutoTable.finalY+18};
- const grp=by=>{const m={};rs.forEach(r=>(m[r[by]]??=[]).push(r));return Object.entries(m).map(([k,v])=>({k,a:agg(v)})).filter(x=>has(x.a))};
- const tot=x=>(x.a||x).lim;
- if(inc.kpi){H2('Key metrics - '+per);
-  const prev=ytd?null:tr.slice(0,cm).reverse().find(Boolean),pf=(x,v)=>x.f===fP?(isNaN(v)?'N/A':v.toFixed(2)+'%'):fN(v);
-  const rows=KP.map(x=>{const v=a[x.k];let ch='-',col=null;
-   if(prev){const df=v-prev[x.k];if(Math.abs(df)>1e-9){ch=(df>0?'+':'-')+(x.f===fP?Math.abs(df).toFixed(2)+' pts':fN(Math.abs(df)));col=x.u?((df>0)==(x.u>0)?[31,138,76]:[212,84,58]):null}else ch='No change'}
-   return [x.l,pf(x,v),prev?pf(x,prev[x.k]):'-',{content:ch,styles:col?{textColor:col,fontStyle:'bold'}:{}}]});
-  TB(ytd?{head:[['Metric','Value (full period)']],body:rows.map(r=>r.slice(0,2)),columnStyles:{1:{halign:'right',fontStyle:'bold'}}}:{head:[['Metric','Value','Previous month','Change']],body:rows,columnStyles:{1:{halign:'right',fontStyle:'bold'},2:{halign:'right'},3:{halign:'right'}}});
-  const L=[['lim','Highest fuel limit'],['tu','Most transport users'],['cmv','Most company maintained vehicles']].map(([k,l])=>{const x=grp('sec').sort((p,q)=>q.a[k]-p.a[k])[0];return x&&x.a[k]>0&&`${l}: ${x.k} (${fN(x.a[k])})`}).filter(Boolean);
-   if(L.length){need(20+L.length*14);doc.setFont('helvetica','bold').setFontSize(10).setTextColor(...G).text('Highlights',M,y);y+=14;doc.setFont('helvetica','normal').setFontSize(9.5).setTextColor(19,53,36);L.forEach(t=>{doc.text('- '+t,M+6,y);y+=14});y+=8}}
- if(inc.trend){H2(`Month-wise trends - ${o.y}`,190);
-  const cw=(W-2*M-28)/3,ch=112;let ry=y;
-  for(let i=0;i<TR.length;i++){const [k,l,t]=TR[i],col=i%3;
-   if(col==0){if(y+ch+26>H-44){doc.addPage();y=M}ry=y}
-   const x=M+col*(cw+14),v=tr[cm]?fmtFor(k)(tr[cm][k]):'-';
-   doc.setFont('helvetica','bold').setFontSize(9).setTextColor(...G).text(l,x,ry+8);doc.setTextColor(...G2).text(v,x+cw,ry+8,{align:'right'});
-   doc.addImage(rpChart(tr,k,t,ytd?-1:cm),'PNG',x,ry+12,cw,ch);
-   if(col==2||i==TR.length-1)y=ry+ch+26}
-  y+=4}
- if(inc.mon){H2('Month by month',120);
-  const body=TR.map(([k,l])=>{const f=fmtFor(k),vals=tr.map(x=>x?x[k]:null),ok=vals.filter(v=>v!=null),s=ok.reduce((p,c)=>p+c,0),sm=SUMK.includes(k);return [l,...vals.map(v=>v==null?'-':f(v)),(sm?'Total ':'Avg ')+f(sm?s:(ok.length?s/ok.length:0))]});
-  TB({head:[['Metric',...MN,'Year']],body,styles:{fontSize:7.2,cellPadding:2.5},columnStyles:{0:{cellWidth:100,fontStyle:'bold'},13:{cellWidth:62,fontStyle:'bold'}}})}
- const rowOf=(lead,x)=>[...lead,...RC.map(c=>c[2](x[c[1]]))],right=n=>Object.fromEntries(RC.map((_,i)=>[n+i,{halign:'right'}]));
- if(inc.dept){const dg=grp('dept').sort((p,q)=>tot(q)-tot(p));
-  if(dg.length){H2(`Department breakdown - ${per}`,110);
-   const body=dg.map(x=>rowOf([x.k],x.a));body.push(rowOf(['TOTAL'],a).map(c=>({content:c,styles:{fontStyle:'bold',fillColor:[205,238,216]}})));
-   TB({head:[['Department',...RC.map(c=>c[0])]],body,styles:{fontSize:7.6,cellPadding:2.5},columnStyles:right(1)})}}
- if(inc.sec){const m={};rs.forEach(r=>(m[r.co+'|'+r.dept+'|'+r.sec]??=[]).push(r));
-  const L=Object.entries(m).map(([k,v])=>({p:k.split('|'),a:agg(v)})).filter(x=>has(x.a)).sort((p,q)=>tot(q.a)-tot(p.a));
-  if(L.length){H2(`Section breakdown - ${per} (${L.length} sections)`,110);
-   TB({head:[['Company','Department','Section',...RC.map(c=>c[0])]],body:L.map(x=>rowOf(x.p,x.a)),styles:{fontSize:7,cellPadding:2.2},columnStyles:right(3)})}}
- const n=doc.internal.getNumberOfPages();
- for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal').setFontSize(8).setTextColor(120,140,128).text('Admin Services Dashboard | '+scope,M,H-20);doc.text(`Page ${i} of ${n}`,W-M,H-20,{align:'right'})}
- const nm=s=>s.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
- doc.save(`Admin_Report_${nm([o.co=='All'?'All':o.co,o.dept.length>2?o.dept.length+'_depts':o.dept.join('_'),o.sec.length>2?o.sec.length+'_sections':o.sec.join('_')].filter(Boolean).join('_')||'Overall')}_${nm(per)}.pdf`);rpClose();
- }catch(e){console.error(e);alert('Report error: '+e.message)}finally{btn.disabled=false;btn.textContent='Generate PDF'}}
-$('#rp').onclick=rpOpen;$('#rx').onclick=rpClose;$('#rm').onclick=e=>{if(e.target.id=='rm')rpClose()};
-$('#rgo').onclick=rpGen;
-$('#rco').onchange=()=>rpOpts({...rpRd(),dept:[],sec:[]});$('#ry').onchange=()=>rpOpts(rpRd());
-$('#rm').addEventListener('click',e=>{const b=e.target.closest('.msb'),cur=e.target.closest('.ms');document.querySelectorAll('.ms.open').forEach(m=>{if(m!==cur)m.classList.remove('open')});if(b)b.parentElement.classList.toggle('open')});
-$('#rm').addEventListener('change',e=>{const ms=e.target.closest('.ms');if(!ms)return;const v=e.target.hasAttribute('data-all')?[]:[...ms.querySelectorAll('input[value]:checked')].map(i=>i.value);if(ms.id=='rd')RDs=v;else RSs=v;rpOpts(rpRd())});
-$('#rall').onclick=async()=>{rpOpts({type:'All',co:'All',y:+$('#ry').value||S.y,dept:[],sec:[],m:'ytd'});document.querySelectorAll('#rinc input').forEach(c=>c.checked=true);await rpGen()};
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#rm').classList.contains('on'))rpClose()});
 
 (function(){const h=document.querySelector('header'),u=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');u();addEventListener('resize',u);if(window.ResizeObserver)new ResizeObserver(u).observe(h)})();
 (function(){
@@ -523,39 +407,5 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('#rm').classList.c
  new MutationObserver(go).observe(document.getElementById('app'),{childList:true,subtree:true});
  go()})();
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let ER=[],EF=0,ET=0;
-const empLab=r=>MN[r.m]+' '+r.y,empSum=h=>/hours?|amount|total|benefit|deduction|allowance|reimburs|medical|advance|lfa|swd|late arrival|early out/i.test(h)&&!/%|limit|comp\.|yes|type|date|status/i.test(h);
-function empShow(){const rs=ER.filter(r=>r.key>=EF&&r.key<=ET),r=ER[ER.length-1],nm=r.raw[r.hd.findIndex(h=>/^(full |employee )?name$/i.test(h))]||'Employee';
- const sel=(id,l,v)=>`<div class="f"><label for="${id}">${l}</label><select id="${id}">${ER.map(x=>`<option value="${x.key}" ${x.key==v?'selected':''}>${empLab(x)}</option>`).join('')}</select></div>`;
- let body;
- if(!rs.length)body='<div class="msg">No data in this period.</div>';
- else if(rs.length==1)body=`<div class="eg">${r.hd.map((h,j)=>h?`<div><small>${esc(h)}</small><b>${esc(rs[0].raw[j]||'-')}</b></div>`:'').join('')}</div>`;
- else body=`<div class="tw" style="margin-top:14px;max-height:60vh"><table><thead><tr><th>Field</th>${rs.map(x=>`<th>${empLab(x)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${r.hd.map((h,j)=>{if(!h)return'';const v=rs.map(x=>x.raw[j]||'-');return `<tr><td style="text-align:left">${esc(h)}</td>${v.map(c=>`<td style="text-align:right">${esc(c)}</td>`).join('')}<td style="text-align:right"><b>${empSum(h)?v.reduce((t,c)=>t+num(c),0).toLocaleString('en-US',{maximumFractionDigits:2}):''}</b></td></tr>`}).join('')}</tbody></table></div>`;
- $('#ebx').innerHTML=`<div class="row" style="justify-content:space-between"><div><h2>${esc(nm)}</h2><div class="sub">Employee ID ${esc(r.id)} · ${rs.length} month${rs.length==1?'':'s'}</div></div><button class="btn" id="ex">Close ✕</button></div><div class="row" style="margin-top:12px">${sel('ef','From',EF)}${sel('et','To',ET)}</div>${body}`;}
-let EP='',ETM;
-const empHide=()=>{$('#em').classList.remove('on');$('#ebx').innerHTML=''},empLock=()=>{EP='';clearTimeout(ETM);$('#eq').value=''};
-function empAsk(){if(EP){empFind();return}
- $('#ebx').innerHTML=`<h2>Enter password</h2><div class="sub" style="margin:4px 0 12px">Employee details are protected.</div><div class="row"><input type="password" id="pin" autocomplete="off" aria-label="Password" style="width:200px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sf2);color:var(--tx)"><button class="btn p" id="pok">Unlock</button><button class="btn" id="ex">Cancel</button></div><div class="sub ub" id="perr" role="alert" style="margin-top:8px"></div>`;
- $('#em').classList.add('on');$('#pin').focus();$('#pin').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();empCheck()}}}
-async function empCheck(){const p=$('#pin'),msg=$('#perr'),v=p.value;if(!v)return;msg.innerHTML='<i class="spin sm"></i>Checking…';
- try{const j=await post({id:'-check-',password:v});if(!p.isConnected)return;
-  if(!j.ok){msg.textContent='Wrong password. Try again.';p.value='';p.focus();return}
-  EP=v;ETM=setTimeout(empLock,60000);empHide();$('#eq').focus()}
- catch(e){msg.textContent='Could not check the password ('+e.message+').'}}
-async function empFind(){const id=$('#eq').value.trim();if(!id){$('#eq').focus();return}
- const pw=EP;empLock();
- $('#ebx').innerHTML='<div class="msg" role="status"><i class="spin"></i>Searching employee…</div><div class="row" style="justify-content:center"><button class="btn" id="ex">Close</button></div>';$('#em').classList.add('on');
- const box=$('#ebx').firstChild,say=t=>{box.textContent=t};
- try{const j=await post({id,password:pw});if(!box.isConnected)return;
-  if(!j.ok){say('Password was not accepted.');return}
-  if(!j.found){say('No employee found with ID '+id);return}
-  const keep=RAW,y=S.y;try{ingest([j.csv]);ER=RAW.sort((a,b)=>a.key-b.key)}finally{RAW=keep;S.y=y}
-  EF=ET=ER[ER.length-1].key;empShow()}
- catch(e){say('Could not get details ('+e.message+').')}}
-const empClose=()=>{empHide();empLock();ER=[]};
-$('#eb').onclick=empAsk;$('#eq').onfocus=()=>{if(!EP)empAsk()};$('#eq').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();empAsk()}};
-$('#em').onclick=e=>{if(e.target.id=='em'||e.target.id=='ex')empClose();else if(e.target.id=='pok')empCheck()};
-$('#em').onchange=e=>{const id=e.target.id,v=+e.target.value;if(id=='ef'){EF=v;if(ET<v)ET=v}else if(id=='et'){ET=v;if(EF>v)EF=v}else return;empShow()};
-document.addEventListener('keydown',e=>{if(e.key=='Escape')empClose()});
 load();
 </script></body></html>
