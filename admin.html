@@ -162,13 +162,24 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 .spin{display:block;width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid var(--pl);border-top-color:var(--pr);animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .spin.sm{display:inline-block;width:14px;height:14px;border-width:2px;margin:0 6px 0 0;vertical-align:-2px}
 .kg{grid-template-columns:repeat(3,minmax(0,1fr))!important}@media(max-width:600px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:var(--pl)}
+.seg button{border:0;background:none;color:var(--tx);padding:5px 14px;border-radius:8px;font:600 12.5px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.seg{position:relative}.seg button{position:relative;z-index:1;transition:color .3s}.seg button.on{color:#fff}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:8px;background:var(--pr);box-shadow:0 2px 8px rgba(20,83,45,.3)}
+.seg.go .thumb{transition:transform .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){.seg.go .thumb,.seg button{transition:none}}
+.dd{position:relative}.dd>button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:120px;max-width:190px;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sf2);color:var(--tx);font:500 12.5px Figtree,sans-serif;cursor:pointer}
+.dd>button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd.open>button,.dd.sel>button{border-color:var(--pr)}
+.ddp{display:none;position:absolute;left:0;top:calc(100% + 6px);min-width:210px;max-height:280px;overflow:auto;padding:5px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);z-index:30}
+.dd.open .ddp{display:block}.ddp label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:12.5px;color:var(--tx);font-weight:500;cursor:pointer;white-space:nowrap}
+.ddp label:hover{background:var(--pl)}.ddp input{accent-color:var(--pr)}.ddp label.no{opacity:.5}
 </style></head><body>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'HR'}))"><div><h1>Admin Services Dashboard</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
 <nav class="nav"><a class="nl" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl on" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a></nav></header>
 <main>
 <div class="err" id="er"></div>
 <div class="bar">
-<div class="row"><div class="f"><label for="ft">Employee type</label><select id="ft"></select></div><div class="f"><label>Company</label><select id="fc"></select></div><div class="f"><label>Year</label><select id="fy"></select></div><div class="f"><label>Department</label><select id="fd"></select></div><div class="f"><label>Section</label><select id="fs"></select></div><button class="btn" id="rs">Reset</button><div class="row" id="mm"><span class="mlab">Month</span></div></div></div>
+<div class="row"><div class="f"><label>Employee type</label><div class="seg" id="ft" role="group" aria-label="Employee type"></div></div><div class="f"><label>Company</label><div class="dd" id="fc"></div></div><div class="f"><label for="fy">Year</label><select id="fy"></select></div><div class="f"><label>Department</label><div class="dd" id="fd"></div></div><div class="f"><label>Section</label><div class="dd" id="fs"></div></div><div class="f"><label>Month</label><div class="dd" id="fm"></div></div><button class="btn" id="rs">Reset</button></div></div>
 <div id="app"><div class="msg">Loading…</div></div>
 </main>
 <div id="dv" class="dv"></div>
@@ -180,7 +191,7 @@ const API='https://script.google.com/macros/s/AKfycbxgBsX-BWsgKW17g1BIN6V-_Hbp1F
 const post=async body=>{const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],$=s=>document.querySelector(s);
 const PAL=['#2e9e5b','#6cc78f','#14532d','#a7e3bd','#1f7a45','#4fb67a','#0e3b22','#8fd5aa','#3aa76d','#c9f0d6'];
-let RAW=[],S={open:false,all:false,co:'All',type:'All',y:0,m:'latest',dept:'All',sec:'All',q:'',sk:'otc',sd:-1},CH={};
+let RAW=[],S={open:false,all:false,co:[],type:'All',y:0,m:'latest',dept:[],sec:[],q:'',sk:'otc',sd:-1},CH={};
 const num=v=>{const t=String(v??'').replace(/[,\s%]/g,'');return t===''||t==='-'?0:(parseFloat(t)||0)};
 const fN=v=>Math.round(v).toLocaleString('en-US'),fP=v=>Number.isNaN(v)?'N/A':(v||0).toFixed(1)+'%';
 const fC=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e4?(v/1e3).toFixed(1)+'K':fN(v);
@@ -256,7 +267,7 @@ const I=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></sv
 
 const TR=[['cmv','Company maintained vehicles','b','work'],['fuel','Fuel users','b','bolt'],['lim','Monthly petrol limit (total)','b','target'],['tu','Transport users','b','walk']];
 const AL=['LFA','Vehicle Allowance','Relocation Allowance','Transportation Allowance','Driver Allowance','Fare Allowance','Mobile Allowance','Tardiness Reimbursment','Admin Reimbursment','Medical/OPD','Advance Salary'];
-const base=()=>RAW.filter(r=>r.y==S.y&&(S.type=='All'||r.type==S.type)&&(S.co=='All'||r.co==S.co)&&(S.dept=='All'||r.dept==S.dept)&&(S.sec=='All'||r.sec==S.sec));
+const base=()=>RAW.filter(r=>r.y==S.y&&(S.type=='All'||r.type==S.type)&&inSel(S.co,r.co)&&inSel(S.dept,r.dept)&&inSel(S.sec,r.sec));
 const trend=b=>MN.map((_,i)=>{const a=agg(b.filter(r=>r.m==i));return has(a)?a:null});
 const fmtFor=k=>KP.find(x=>x.k==k).f;
 function fill(id,vals,cur,all){const e=$(id);e.innerHTML=(all?`<option>All</option>`:'')+vals.map(v=>`<option ${v==cur?'selected':''}>${v}</option>`).join('')}
@@ -268,15 +279,37 @@ const LV={};
 function countUp(){const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;document.querySelectorAll('.v[data-ck]').forEach(e=>{const k=e.dataset.ck,to=+e.dataset.cv,from=LV[k]||0,f=KP.find(x=>x.k==k).f;LV[k]=to;if(rm||from===to){e.textContent=f(to);return}const t0=performance.now();(function st(t){const p=Math.min(1,(t-t0)/700),z=1-Math.pow(1-p,3);e.textContent=f(from+(to-from)*z);if(p<1)requestAnimationFrame(st)})(t0)})}
 Object.assign(Chart.defaults.animation,{duration:800,easing:'easeOutQuart',delay:c=>c.type=='data'&&c.mode=='default'?c.dataIndex*35:0});
 function load_dummy(){}
+function inSel(a,v){return !a.length||a.includes(v)}
+function hl(j,cm){return S.m!='ytd'&&(Array.isArray(S.m)?S.m.includes(j):j==cm)}
+function lbl(a,all){return a.length?a.join(', '):all}
+function esc2(v){return String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+function ddDraw(id,text,active,html){const e=$(id),y=e.querySelector('.ddp')?.scrollTop||0;e.classList.toggle('sel',active);
+ e.innerHTML=`<button type="button" aria-haspopup="true"><span>${esc2(text)}</span><span aria-hidden="true">▾</span></button><div class="ddp">${html}</div>`;e.querySelector('.ddp').scrollTop=y}
+function ddList(id,vals,sel){ddDraw(id,!sel.length?'All':sel.length==1?sel[0]:sel.length+' selected',sel.length>0,
+ `<label><input type="checkbox" data-all ${sel.length?'':'checked'}>All</label>`+vals.map(v=>`<label><input type="checkbox" value="${esc2(v)}" ${sel.includes(v)?'checked':''}>${esc2(v)}</label>`).join(''))}
+function segDraw(types){
+ const rank=v=>/ipak/i.test(v)?0:/hrsg/i.test(v)?1:2,list=['All',...types.sort((a,b)=>rank(a)-rank(b))],e=$('#ft'),key=list.join('|');
+ if(e.dataset.key!==key){e.dataset.key=key;e.innerHTML='<i class="thumb" aria-hidden="true"></i>'+list.map(v=>`<button type="button" data-v="${esc2(v)}">${esc2(v)}</button>`).join('')}
+ segMove();
+}
+function segMove(){const e=$('#ft'),t=e.querySelector('.thumb');if(!t)return;
+ e.querySelectorAll('button').forEach(b=>{const on=b.dataset.v==S.type;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  if(on){t.style.width=b.offsetWidth+'px';t.style.transform=`translateX(${b.offsetLeft}px)`}});
+ if(!e.classList.contains('go'))requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('go')))}
 function filters(){
  const uniq=a=>[...new Set(a)].sort();
- fill('#ft',uniq(RAW.map(r=>r.type)),S.type,1);fill('#fc',uniq(RAW.map(r=>r.co)),S.co,1);fill('#fy',uniq(RAW.map(r=>r.y)),S.y);
- const r1=RAW.filter(r=>S.co=='All'||r.co==S.co);fill('#fd',uniq(r1.map(r=>r.dept)),S.dept,1);
- fill('#fs',uniq(r1.filter(r=>S.dept=='All'||r.dept==S.dept).map(r=>r.sec)),S.sec,1);
+ segDraw(uniq(RAW.map(r=>r.type)));
+ fill('#fy',uniq(RAW.map(r=>r.y)),S.y);
+ const cos=uniq(RAW.map(r=>r.co)),r1=RAW.filter(r=>inSel(S.co,r.co)),dl=uniq(r1.map(r=>r.dept));
+ S.dept=S.dept.filter(v=>dl.includes(v));
+ const sl=uniq(r1.filter(r=>inSel(S.dept,r.dept)).map(r=>r.sec));S.sec=S.sec.filter(v=>sl.includes(v));
+ ddList('#fc',cos,S.co);ddList('#fd',dl,S.dept);ddList('#fs',sl,S.sec);
 }
-function months(tr){
- $('#mm').innerHTML='<span class="mlab">Month</span>'+MN.map((m,i)=>`<button class="mp ${tr[i]?'':'no'} ${S.m==i||(S.m=='latest'&&i==curM(tr))?'on':''}" data-m="${i}" data-tip="${mtip(tr,i)}">${m}</button>`).join('')+`<button class="mp ${S.m=='ytd'?'on':''}" data-m="ytd" data-tip="All months of ${S.y} combined">Full year</button>`}
-function curM(tr){if(S.m=='latest'||S.m=='ytd'){for(let i=11;i>=0;i--)if(tr[i])return i;return 0}return S.m}
+function months(tr){const c=curM(tr),m=S.m;
+ const text=m=='ytd'?'Full year':m=='latest'?'Latest ('+MN[c]+')':m.length==1?MN[m[0]]:m.length+' months';
+ ddDraw('#fm',text,m!='latest',`<label><input type="radio" name="mq" value="latest" ${m=='latest'?'checked':''}>Latest month</label><label><input type="radio" name="mq" value="ytd" ${m=='ytd'?'checked':''}>Full year</label><hr>`
+ +MN.map((n,i)=>`<label class="${tr[i]?'':'no'}"><input type="checkbox" value="${i}" ${hl(i,c)?'checked':''}>${n}</label>`).join(''))}
+function curM(tr){if(Array.isArray(S.m)){const d=S.m.filter(i=>tr[i]);return Math.max(...(d.length?d:S.m))}if(S.m=='latest'||S.m=='ytd'){for(let i=11;i>=0;i--)if(tr[i])return i;return 0}return S.m}
 function locTiles(rs){const lk=Math.max(...rs.map(r=>r.key)),h=rs.filter(r=>r.key===lk),main=['Karachi','Lahore','Sheikhupura'];
  return '<div class="lc">'+[...main,...[...new Set(h.map(r=>r.loc))].filter(x=>!main.includes(x)).sort()].map(n=>{const v=h.filter(r=>r.loc==n),t={};v.forEach(r=>t[r.type]=(t[r.type]||0)+1);
   return `<div data-tip="${n}: ${fN(v.length)}&#10;${Object.entries(t).map(([a,c])=>a+' '+fN(c)).join('&#10;')}"><b>${fN(v.length)}</b><span>${n}</span></div>`}).join('')+'</div>'}
@@ -292,8 +325,8 @@ function destroyCharts(){Object.keys(CH).forEach(k=>{try{CH[k].destroy()}catch(e
 function render(){
  destroyCharts();
  filters();const b=base(),tr=trend(b),cm=curM(tr);months(tr);
- const rs=S.m=='ytd'?b:b.filter(r=>r.m==cm),a=agg(rs);
- const per=S.m=='ytd'?'Jan–Dec '+S.y:MN[cm]+' '+S.y;CUR={tr,cm,rs,per,b};
+ const rs=S.m=='ytd'?b:b.filter(r=>hl(r.m,cm)),a=agg(rs);
+ const per=S.m=='ytd'?'Jan–Dec '+S.y:(Array.isArray(S.m)?S.m.map(i=>MN[i]).join(', '):MN[cm])+' '+S.y;CUR={tr,cm,rs,per,b};
  if(!has(a)){$('#app').innerHTML=`<div class="msg"><b>No data for ${per} yet.</b><br>Select another month, or add this month's rows to the Google Sheet and press Refresh data.</div>`;
   $('#app').innerHTML+=`<h2>Jan–Dec trends</h2><div class="tg" id="tg"></div>`;trends(tr,cm);return}
  const prev=S.m=='ytd'?null:tr.slice(0,cm).reverse().find(Boolean);
@@ -302,7 +335,7 @@ function render(){
   return `<div class="k ${x.hero?'hero':''}" data-k="${x.k}" data-tip="${tp}" style="--i:${i}"><i class="ic">${I((TR.find(t=>t[0]==x.k)||[,,,'clock'])[3])}</i><div class="l">${x.l}</div><div class="v" data-ck="${x.k}" data-cv="${a[x.k]}">${x.f(a[x.k])}</div><div class="d ${c}">${x.sub?x.sub(a):d||'&nbsp;'}</div>${x.hero?locTiles(rs):''}</div>`}).join('');
  const grp=(by)=>{const m={};rs.forEach(r=>(m[r[by]]??=[]).push(r));return Object.entries(m).map(([k,v])=>({k,a:agg(v)})).filter(x=>has(x.a))};
  const secs=grp('sec'),HL=[['lim','Highest fuel limit'],['tu','Most transport users'],['cmv','Most company maintained vehicles']].map(([k,l])=>{const x=[...secs].sort((p,q)=>q.a[k]-p.a[k])[0];return x&&x.a[k]>0?`<div data-i="${TR.findIndex(t=>t[0]==k)}">${l}: ${x.k} (${fN(x.a[k])})</div>`:''}).join('');
- $('#app').innerHTML=`<h2>Overview <small>${per} · ${S.type=='All'?'All employee types':S.type} · ${S.co=='All'?'All companies':S.co}${S.dept!='All'?' · '+S.dept:''}${S.sec!='All'?' · '+S.sec:''}</small></h2><div class="kg">${kp}</div>
+ $('#app').innerHTML=`<h2>Overview <small>${per} · ${S.type=='All'?'All employee types':S.type} · ${lbl(S.co,'All companies')}${S.dept.length?' · '+lbl(S.dept):''}${S.sec.length?' · '+lbl(S.sec):''}</small></h2><div class="kg">${kp}</div>
  <div class="ins">${HL}</div>
  <h2>Month-wise trends <small>Jan–Dec ${S.y} · selected month highlighted · click any card for full detail</small></h2><div class="tg" id="tg"></div>`;
  trends(tr,cm);countUp();
@@ -310,7 +343,7 @@ function render(){
 function trends(tr,cm){const g=$('#tg');if(!g)return;const mu=getComputedStyle(document.body).getPropertyValue('--mu');
  g.innerHTML=TR.map(([k,l,,ic],i)=>{const v=tr[cm]?fmtFor(k)(tr[cm][k]):'–';return `<div class="c tc" data-i="${i}" style="--i:${i}" tabindex="0"><div class="t"><em class="tl"><i class="ic s">${I(ic)}</i>${l}</em><span>${v}</span></div><div class="cv"><canvas id="t${i}"></canvas></div><div class="hint">Full detail ›</div></div>`}).join('');
  TR.forEach(([k,l,t],i)=>{const d=tr.map(x=>x?+x[k].toFixed(2):null),f=fmtFor(k),sel=S.m=='ytd'?-1:cm;
-  mk('t'+i,{type:t=='b'?'bar':'line',data:{labels:MN,datasets:[{data:d,spanGaps:false,borderColor:'#2e9e5b',borderWidth:2.5,tension:.35,pointRadius:d.map((_,j)=>j==sel?5:3),pointBackgroundColor:'#2e9e5b',backgroundColor:t=='b'?d.map((_,j)=>j==sel?'#14532d':'#7fd4a0'):'rgba(46,158,91,.12)',fill:t!='b',borderRadius:4}]},
+  mk('t'+i,{type:t=='b'?'bar':'line',data:{labels:MN,datasets:[{data:d,spanGaps:false,borderColor:'#2e9e5b',borderWidth:2.5,tension:.35,pointRadius:d.map((_,j)=>hl(j,cm)?5:3),pointBackgroundColor:'#2e9e5b',backgroundColor:t=='b'?d.map((_,j)=>hl(j,cm)?'#14532d':'#7fd4a0'):'rgba(46,158,91,.12)',fill:t!='b',borderRadius:4}]},
   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].label+' '+S.y,label:c=>l+': '+f(c.parsed.y)}}},scales:{x:{ticks:{color:mu,font:ctx=>({size:Math.max(4.5,Math.min(9,((ctx.chart.width-72)/12)/2.6))}),maxRotation:0,minRotation:0,autoSkip:false,padding:4},grid:{display:false}},y:{ticks:{color:mu,font:{size:10},maxTicksLimit:4},grid:{color:'rgba(120,160,135,.15)'},beginAtZero:true}}}})})}
 let SL=[];
 function table(rs){const m={};rs.forEach(r=>(m[r.co+'|'+r.dept+'|'+r.sec]??=[]).push(r));
@@ -321,7 +354,7 @@ function table(rs){const m={};rs.forEach(r=>(m[r.co+'|'+r.dept+'|'+r.sec]??=[]).
  const C=[['co','Company'],['dept','Department'],['sec','Section'],['cur','HC',fN],['ot','OT hrs',fN],['otc','OT cost',fN],['abs','Absent',v=>pill(v,10,15)],['late','Late',v=>pill(v,5,15)],['avs','Act/Std',fP]];
  $('#tb').innerHTML=L.length?`<table class="ct"><thead><tr>${C.map(c=>`<th data-s="${c[0]}">${c[1]}${S.sk==c[0]?(S.sd>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>${V.map((x,i)=>`<tr data-r="${i}" data-tip="${x.sec} · ${x.co}&#10;Headcount: ${fN(x.cur)}&#10;OT cost: ${fN(x.otc)}&#10;Absent: ${fP(x.abs)} · Late: ${fP(x.late)}&#10;Click to filter on this section">${C.map(c=>`<td>${c[2]?c[2](x[c[0]]):x[c[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table>${L.length>8?`<button class="btn more" id="mo">${S.all?'Show top 8':'Show all '+L.length}</button>`:''}`:'<div class="msg">No matching sections.</div>';
  document.querySelectorAll('th[data-s]').forEach(t=>t.onclick=()=>{const k=t.dataset.s;S.sd=S.sk==k?-S.sd:-1;S.sk=k;table(rs)});
- document.querySelectorAll('#tb tr[data-r]').forEach(t=>t.onclick=()=>{const x=V[+t.dataset.r];S.co=x.co;S.dept=x.dept;S.sec=x.sec;render()});
+ document.querySelectorAll('#tb tr[data-r]').forEach(t=>t.onclick=()=>{const x=V[+t.dataset.r];S.co=[x.co];S.dept=[x.dept];S.sec=[x.sec];render()});
  const mo=$('#mo');if(mo)mo.onclick=()=>{S.all=!S.all;table(rs)}}
 const pill=(v,a,b)=>`<span class="pill ${v>=b?'h':v>=a?'m':'l'}">${fP(v)}</span>`;
 async function load(){$('#st').textContent='Loading data…';$('#er').style.display='none';
@@ -329,10 +362,14 @@ async function load(){$('#st').textContent='Loading data…';$('#er').style.disp
   const j=await post({});if(!j.ok)throw new Error('Web app refused; deploy the new Code.gs');
   ingest([j.csv]);render();if(MISS.length){const x=$('#er');x.style.display='block';x.textContent='Yeh columns web app se nahi aa rahe: '+MISS.join(', ')+'. Code.gs mein in columns ko shamil karke dobara deploy karein.'}$('#st').textContent='Live from Google Sheet · updated '+new Date().toLocaleTimeString()}
  catch(e){console.error(e);$('#st').textContent='Could not load live data';const x=$('#er');x.style.display='block';x.textContent='Could not load data: '+e.message}}
-$('#ft').onchange=e=>{S.type=e.target.value;render()};$('#fc').onchange=e=>{S.co=e.target.value;S.dept='All';S.sec='All';render()};$('#fy').onchange=e=>{S.y=+e.target.value;render()};
-$('#fd').onchange=e=>{S.dept=e.target.value;S.sec='All';render()};$('#fs').onchange=e=>{S.sec=e.target.value;render()};
-$('#rs').onclick=()=>{S={...S,type:'All',co:'All',m:'latest',dept:'All',sec:'All',q:''};S.y=Math.max(...RAW.map(r=>r.y));render()};
-$('#mm').onclick=e=>{const m=e.target.dataset.m;if(m!==undefined){S.m=m=='ytd'?'ytd':+m;render()}};
+$('#ft').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!=S.type){S.type=b.dataset.v;segMove();clearTimeout(segT);segT=setTimeout(render,380)}};
+let segT;addEventListener('resize',segMove);document.fonts?.ready.then(segMove);
+$('#fy').onchange=e=>{S.y=+e.target.value;render()};
+[['fc','co'],['fd','dept'],['fs','sec']].forEach(([id,k])=>{$('#'+id).onchange=e=>{const el=$('#'+id);S[k]=e.target.hasAttribute('data-all')?[]:[...el.querySelectorAll('input[value]:checked')].map(i=>i.value);render()}});
+$('#fm').onchange=e=>{if(e.target.type=='radio')S.m=e.target.value;else{const v=[...$('#fm').querySelectorAll('input[type=checkbox]:checked')].map(i=>+i.value);S.m=v.length?v:'latest'}render()};
+document.addEventListener('click',e=>{const d=e.target.closest('.dd');document.querySelectorAll('.dd.open').forEach(x=>{if(x!==d)x.classList.remove('open')});if(d&&e.target.closest('.dd>button'))d.classList.toggle('open')});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelectorAll('.dd.open').forEach(x=>x.classList.remove('open'))});
+$('#rs').onclick=()=>{S={...S,type:'All',co:[],m:'latest',dept:[],sec:[],q:''};S.y=Math.max(...RAW.map(r=>r.y));render()};
 
 let CUR={},DI=0,DT='bar';const SUMK=[];
 function openDet(i){DI=(i+TR.length)%TR.length;$('#dv').classList.add('on');document.body.style.overflow='hidden';drawDet()}
@@ -354,19 +391,19 @@ function drawDet(){
  if(SUMK.includes(k))st.push(['Year total',f(ok.reduce((s,i)=>s+vals[i],0)),'']);
  const gb=by=>{const m={};rs.forEach(r=>(m[r[by]]??=[]).push(r));return Object.entries(m).map(([n,v])=>{const a=agg(v);return{n,a,v:a[k]}}).filter(x=>has(x.a)&&!isNaN(x.v)).sort((x,y)=>y.v-x.v)};
  const bl=(arr,by,lim)=>{const A=arr.slice(0,lim),m=Math.max(...A.map(x=>x.v),1e-9);return A.length?A.map((x,j)=>`<div class="bl ${by!='sec'?'ck':''}" data-tip="${x.n.replace(/"/g,'&quot;')}&#10;${l}: ${f(x.v)}${by!='sec'?'&#10;Click to filter':''}" data-by="${by}" data-n="${x.n.replace(/"/g,'&quot;')}"><span class="bn" title="${x.n.replace(/"/g,'&quot;')}">${x.n}</span><div class="bt"><i style="width:${Math.max(2,Math.max(x.v,0)/m*100)}%;${u<0&&j<3&&x.v>0?'background:linear-gradient(90deg,#f0a35e,#d4543a)':''}"></i></div><b>${f(x.v)}</b></div>`).join(''):'<div class="msg">No data for this selection</div>'};
- const mrows=MN.map((m,i)=>{const p=ok.filter(j=>j<i).pop(),d=(vals[i]!=null&&p!=null)?vals[i]-vals[p]:null;return `<tr class="mr ${i==cm&&S.m!='ytd'?'sel':''}" data-mm="${i}" data-tip="${m} ${S.y}&#10;${l}: ${vals[i]!=null?f(vals[i]):'no data'}&#10;Change: ${dt(d)}"><td>${m}</td><td>${vals[i]!=null?f(vals[i]):'<span class="nd">No data</span>'}</td><td class="${dc(d)}">${dt(d)}</td></tr>`}).join('');
- const ss=$('.dside')?.scrollTop||0,filt=(S.type!='All'||S.co!='All'||S.dept!='All'||S.sec!='All');
+ const mrows=MN.map((m,i)=>{const p=ok.filter(j=>j<i).pop(),d=(vals[i]!=null&&p!=null)?vals[i]-vals[p]:null;return `<tr class="mr ${hl(i,cm)?'sel':''}" data-mm="${i}" data-tip="${m} ${S.y}&#10;${l}: ${vals[i]!=null?f(vals[i]):'no data'}&#10;Change: ${dt(d)}"><td>${m}</td><td>${vals[i]!=null?f(vals[i]):'<span class="nd">No data</span>'}</td><td class="${dc(d)}">${dt(d)}</td></tr>`}).join('');
+ const ss=$('.dside')?.scrollTop||0,filt=(S.type!='All'||S.co.length||S.dept.length||S.sec.length);
  if(CH.dc){CH.dc.destroy();delete CH.dc}
  $('#dv').innerHTML=`<div class="dside">${TR.map(([kk,ll,,ii],j)=>`<button class="ds ${j==DI?'on':''}" data-j="${j}"><span><i class="ic s">${I(ii)}</i>${ll}</span><b>${tr[cm]?KP.find(x=>x.k==kk).f(tr[cm][kk]):'–'}</b></button>`).join('')}</div>
- <div class="dmain"><div class="dh"><button class="btn" data-nav="-1" aria-label="Previous trend">◀</button><div><div class="sub">Trend ${DI+1} of ${TR.length} · ${S.co=='All'?'All companies':S.co}${S.dept!='All'?' · '+S.dept:''}${S.sec!='All'?' · '+S.sec:''}</div><h2><i class="ic">${I(ic)}</i> ${l}</h2></div><button class="btn" data-nav="1" aria-label="Next trend">▶</button><span class="sp"></span>${filt?'<button class="btn" data-reset="1">Clear filters</button>':''}<button class="btn ${DT=='bar'?'p':''}" data-ty="bar">Bars</button><button class="btn ${DT=='line'?'p':''}" data-ty="line">Line</button><button class="btn" id="dx">Close ✕</button></div>
- <div class="row">${MN.map((m,i)=>`<button class="mp ${tr[i]?'':'no'} ${S.m!='ytd'&&i==cm?'on':''}" data-mm="${i}" data-tip="${mtip(tr,i)}">${m}</button>`).join('')}<button class="mp ${S.m=='ytd'?'on':''}" data-mm="ytd">Full year</button></div>
+ <div class="dmain"><div class="dh"><button class="btn" data-nav="-1" aria-label="Previous trend">◀</button><div><div class="sub">Trend ${DI+1} of ${TR.length} · ${lbl(S.co,'All companies')}${S.dept.length?' · '+lbl(S.dept):''}${S.sec.length?' · '+lbl(S.sec):''}</div><h2><i class="ic">${I(ic)}</i> ${l}</h2></div><button class="btn" data-nav="1" aria-label="Next trend">▶</button><span class="sp"></span>${filt?'<button class="btn" data-reset="1">Clear filters</button>':''}<button class="btn ${DT=='bar'?'p':''}" data-ty="bar">Bars</button><button class="btn ${DT=='line'?'p':''}" data-ty="line">Line</button><button class="btn" id="dx">Close ✕</button></div>
+ <div class="row">${MN.map((m,i)=>`<button class="mp ${tr[i]?'':'no'} ${hl(i,cm)?'on':''}" data-mm="${i}" data-tip="${mtip(tr,i)}">${m}</button>`).join('')}<button class="mp ${S.m=='ytd'?'on':''}" data-mm="ytd">Full year</button></div>
  <div class="sg">${st.map(x=>`<div><small>${x[0]}</small><b class="${x[2]}">${x[1]}</b></div>`).join('')}</div>
  <div class="c"><div class="cv big"><canvas id="dc"></canvas></div></div>
  <div class="g2b"><div><h3>Month by month</h3><div class="tw" style="max-height:440px"><table class="mt"><thead><tr><th>Month</th><th>${l}</th><th>Change</th></tr></thead><tbody>${mrows}</tbody></table></div></div>
  <div><h3>By employee type <small class="nd">· click a bar to filter</small></h3>${bl(gb('type'),'type',6)}<h3>By company <small class="nd">· click a bar to filter</small></h3>${bl(gb('co'),'co',10)}<h3>By department</h3>${bl(gb('dept'),'dept',12)}</div></div>
  <h3>Top sections · ${per}</h3>${bl(gb('sec'),'sec',12)}</div>`;
  $('.dside').scrollTop=ss;
- const mu=getComputedStyle(document.body).getPropertyValue('--mu'),sel=S.m=='ytd'?-1:cm,ds=[{type:DT,label:l,data:vals.map(v=>v===null?null:+v.toFixed(2)),borderColor:'#2e9e5b',borderWidth:3,tension:.35,pointRadius:vals.map((_,j)=>j==sel?7:4),pointBackgroundColor:'#2e9e5b',fill:DT=='line',backgroundColor:DT=='bar'?vals.map((_,j)=>j==sel?'#14532d':'#7fd4a0'):'rgba(46,158,91,.14)',borderRadius:8,order:2}];
+ const mu=getComputedStyle(document.body).getPropertyValue('--mu'),sel=S.m=='ytd'?-1:cm,ds=[{type:DT,label:l,data:vals.map(v=>v===null?null:+v.toFixed(2)),borderColor:'#2e9e5b',borderWidth:3,tension:.35,pointRadius:vals.map((_,j)=>hl(j,cm)?7:4),pointBackgroundColor:'#2e9e5b',fill:DT=='line',backgroundColor:DT=='bar'?vals.map((_,j)=>hl(j,cm)?'#14532d':'#7fd4a0'):'rgba(46,158,91,.14)',borderRadius:8,order:2}];
  if(false&&ok.length>1)ds.push({type:'line',label:'Average',data:vals.map(v=>v===null?null:+av.toFixed(2)),borderColor:'#f0a35e',borderDash:[6,4],borderWidth:2,pointRadius:0,order:1});
  mk('dc',{type:'bar',data:{labels:MN,datasets:ds},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>i[0].label+' '+S.y,label:c=>c.dataset.label+': '+f(c.parsed.y)}}},scales:{x:{ticks:{color:mu,maxRotation:0,minRotation:0,autoSkip:false},grid:{display:false}},y:{beginAtZero:true,ticks:{color:mu,callback:v=>f(v)},grid:{color:'rgba(120,160,135,.15)'}}}}});
 }
@@ -376,8 +413,8 @@ $('#dv').onclick=e=>{const T=e.target,q=s=>T.closest(s);let x;
  else if(x=q('[data-nav]'))DI=(DI+ +x.dataset.nav+TR.length)%TR.length;
  else if(x=q('[data-ty]'))DT=x.dataset.ty;
  else if(x=q('[data-mm]')){const v=x.dataset.mm;if(v!='ytd'&&!CUR.tr[+v])return;S.m=v=='ytd'?'ytd':+v;render()}
- else if(x=q('.ck')){if(x.dataset.by=='type'){S.type=x.dataset.n}else if(x.dataset.by=='co'){S.co=x.dataset.n;S.dept='All'}else S.dept=x.dataset.n;if(x.dataset.by!='type')S.sec='All';render()}
- else if(q('[data-reset]')){S.type='All';S.co='All';S.dept='All';S.sec='All';render()}
+ else if(x=q('.ck')){if(x.dataset.by=='type'){S.type=x.dataset.n}else if(x.dataset.by=='co'){S.co=[x.dataset.n];S.dept=[]}else S.dept=[x.dataset.n];if(x.dataset.by!='type')S.sec=[];render()}
+ else if(q('[data-reset]')){S.type='All';S.co=[];S.dept=[];S.sec=[];render()}
  else return;
  drawDet()};
 $('#app').onclick=e=>{const c=e.target.closest('[data-i]');if(c)return openDet(+c.dataset.i);const k=e.target.closest('[data-k]');if(k){const i=TR.findIndex(x=>x[0]==k.dataset.k);if(i>=0)openDet(i)}};
