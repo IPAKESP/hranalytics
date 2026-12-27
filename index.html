@@ -165,7 +165,10 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 .spin.sm{display:inline-block;width:14px;height:14px;border-width:2px;margin:0 6px 0 0;vertical-align:-2px}
 .seg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:var(--pl)}
 .seg button{border:0;background:none;color:var(--tx);padding:5px 14px;border-radius:8px;font:600 12.5px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
-.seg button.on{background:var(--pr);color:#fff;box-shadow:0 2px 6px rgba(20,83,45,.25)}
+.seg{position:relative}.seg button{position:relative;z-index:1;transition:color .3s}.seg button.on{color:#fff}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:8px;background:var(--pr);box-shadow:0 2px 8px rgba(20,83,45,.3)}
+.seg.go .thumb{transition:transform .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1)}
+@media(prefers-reduced-motion:reduce){.seg.go .thumb,.seg button{transition:none}}
 .dd{position:relative}.dd>button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:120px;max-width:190px;padding:5px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--sf2);color:var(--tx);font:500 12.5px Figtree,sans-serif;cursor:pointer}
 .dd>button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dd.open>button,.dd.sel>button{border-color:var(--pr)}
 .ddp{display:none;position:absolute;left:0;top:calc(100% + 6px);min-width:210px;max-height:280px;overflow:auto;padding:5px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);z-index:30}
@@ -312,9 +315,18 @@ function ddDraw(id,text,active,html){const e=$(id),y=e.querySelector('.ddp')?.sc
  e.innerHTML=`<button type="button" aria-haspopup="true"><span>${esc2(text)}</span><span aria-hidden="true">▾</span></button><div class="ddp">${html}</div>`;e.querySelector('.ddp').scrollTop=y}
 function ddList(id,vals,sel){ddDraw(id,!sel.length?'All':sel.length==1?sel[0]:sel.length+' selected',sel.length>0,
  `<label><input type="checkbox" data-all ${sel.length?'':'checked'}>All</label>`+vals.map(v=>`<label><input type="checkbox" value="${esc2(v)}" ${sel.includes(v)?'checked':''}>${esc2(v)}</label>`).join(''))}
+function segDraw(types){
+ const rank=v=>/ipak/i.test(v)?0:/hrsg/i.test(v)?1:2,list=['All',...types.sort((a,b)=>rank(a)-rank(b))],e=$('#ft'),key=list.join('|');
+ if(e.dataset.key!==key){e.dataset.key=key;e.innerHTML='<i class="thumb" aria-hidden="true"></i>'+list.map(v=>`<button type="button" data-v="${esc2(v)}">${esc2(v)}</button>`).join('')}
+ segMove();
+}
+function segMove(){const e=$('#ft'),t=e.querySelector('.thumb');if(!t)return;
+ e.querySelectorAll('button').forEach(b=>{const on=b.dataset.v==S.type;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  if(on){t.style.width=b.offsetWidth+'px';t.style.transform=`translateX(${b.offsetLeft}px)`}});
+ if(!e.classList.contains('go'))requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('go')))}
 function filters(){
  const uniq=a=>[...new Set(a)].sort();
- $('#ft').innerHTML=['All',...uniq(RAW.map(r=>r.type))].map(v=>`<button type="button" class="${S.type==v?'on':''}" aria-pressed="${S.type==v}" data-v="${esc2(v)}">${esc2(v)}</button>`).join('');
+ segDraw(uniq(RAW.map(r=>r.type)));
  fill('#fy',uniq(RAW.map(r=>r.y)),S.y);
  const cos=uniq(RAW.map(r=>r.co)),r1=RAW.filter(r=>inSel(S.co,r.co)),dl=uniq(r1.map(r=>r.dept));
  S.dept=S.dept.filter(v=>dl.includes(v));
@@ -379,7 +391,8 @@ async function load(){$('#st').textContent='Loading data…';$('#er').style.disp
   const j=await post({});if(!j.ok)throw new Error('Web app refused; deploy the new Code.gs');
   ingest([j.csv]);render();$('#st').textContent='Live from Google Sheet · updated '+new Date().toLocaleTimeString()}
  catch(e){console.error(e);$('#st').textContent='Could not load live data';const x=$('#er');x.style.display='block';x.textContent='Could not load data: '+e.message}}
-$('#ft').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.type=b.dataset.v;render()}};
+$('#ft').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!=S.type){S.type=b.dataset.v;segMove();clearTimeout(segT);segT=setTimeout(render,380)}};
+let segT;addEventListener('resize',segMove);document.fonts?.ready.then(segMove);
 $('#fy').onchange=e=>{S.y=+e.target.value;render()};
 [['fc','co'],['fd','dept'],['fs','sec']].forEach(([id,k])=>{$('#'+id).onchange=e=>{const el=$('#'+id);S[k]=e.target.hasAttribute('data-all')?[]:[...el.querySelectorAll('input[value]:checked')].map(i=>i.value);render()}});
 $('#fm').onchange=e=>{if(e.target.type=='radio')S.m=e.target.value;else{const v=[...$('#fm').querySelectorAll('input[type=checkbox]:checked')].map(i=>+i.value);S.m=v.length?v:'latest'}render()};
