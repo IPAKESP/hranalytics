@@ -217,7 +217,7 @@ $('y').onchange=draw;$('q').oninput=draw;$('rs').onclick=filters;
 $('rf').onclick=()=>load();$('th').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'':'dark';draw()};
 const sum=a=>a.reduce((t,x)=>t+(x.amt||0),0),money=n=>n>=1e6?(n/1e6).toFixed(2)+' M':fmt(n);
 function group(R,g){const o={};R.forEach(x=>{const k=g(x);if(k)o[k]=(o[k]||0)+(x.amt||0)});return Object.entries(o)}
-const top=e=>e.sort((a,b)=>b[1]-a[1]).slice(0,8);
+const top8=e=>e.sort((a,b)=>b[1]-a[1]).slice(0,8);
 function chart(id,type,e,horizontal){CH[id]?.destroy();const css=getComputedStyle(document.documentElement),pie=type==='doughnut';
 CH[id]=new Chart($(id),{type,data:{labels:e.map(a=>a[0]),datasets:[{data:e.map(a=>a[1]),backgroundColor:pie?['#14532d','#2e9e5b','#6cc78f','#a8dfbc','#e0a458','#d4543a','#5b7a66','#c9d8ce']:css.getPropertyValue('--pr').trim(),borderRadius:pie?0:6}]},options:{maintainAspectRatio:false,indexAxis:horizontal?'y':'x',color:css.getPropertyValue('--mu').trim(),plugins:{legend:{display:pie,position:'bottom'}}}})}
 function draw(){const q=$('q').value.toLowerCase(),y=$('y').value;
@@ -230,7 +230,7 @@ const paid=R.filter(x=>x.amt>0);
 $('ins').innerHTML=[`Average per booking: PKR ${fmt(paid.length?sum(paid)/paid.length:0)}`,`Cost saving: PKR ${fmt(R.reduce((t,x)=>t+x.save,0))}`,`Payment pending: ${R.filter(x=>/pending/i.test(x.ps)).length}`,`PKR total se bahar (foreign/text): ${R.filter(x=>x.amt==null&&x.raw).length}`].map(t=>`<div>${t}</div>`).join('');
 $('cnt').textContent=R.length+' of '+D.length+' entries';
 chart('c1','bar',group(R,x=>x.d.slice(0,7)).sort().map(([k,v])=>[MN[k.slice(5)-1]+' '+k.slice(2,4),v]));
-chart('c2','doughnut',group(R,x=>x.ty).sort((a,b)=>b[1]-a[1]));chart('c3','bar',top(group(R,x=>x.ag)),true);chart('c4','bar',top(group(R,x=>x.p==='Not specified'?'':x.p)),true);
+chart('c2','doughnut',group(R,x=>x.ty).sort((a,b)=>b[1]-a[1]));chart('c3','bar',top8(group(R,x=>x.ag)),true);chart('c4','bar',top8(group(R,x=>x.p==='Not specified'?'':x.p)),true);
 $('tbl').innerHTML='<tr><th>Date<th>Passenger<th>Company<th>Head<th>Travel / Sector<th>Agent<th>Amount (PKR)</tr>'+[...R].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,200).map(x=>`<tr><td>${esc(x.d)}<td>${esc(x.p)}<td>${esc(x.co)}<td>${esc(x.ty)}<td>${esc([x.tr,x.sec].filter(Boolean).join(' · '))}<td>${esc(x.ag)}<td>${x.amt!=null?fmt(x.amt):esc(x.raw)}`).join('')}
 function iso(v){if(v==null||v==='')return'';let t=v instanceof Date?new Date(+v+432e5):new Date(v);return isNaN(t)?'':t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function book(wb,label){const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null}),h=a.findIndex(r=>r.some(v=>s(v)==='Passenger Name'));if(h<0)throw Error('Headings nahi milin');const ix=COLS.map(c=>a[h].findIndex(v=>s(v)===c));if(ix.includes(-1))throw Error('Column missing: '+COLS[ix.indexOf(-1)]);
