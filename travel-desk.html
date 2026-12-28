@@ -208,7 +208,7 @@ const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const M={ty:x=>x.ty,co:x=>x.co,ag:x=>x.ag,p:x=>x.p},sel={},CH={};let months=new Set();
 const uniq=g=>[...new Set(D.map(g).filter(Boolean))].sort();
 function filters(){for(const k in M){sel[k]=new Set();$(k).classList.remove('open');$(k).innerHTML=`<button type="button"><span>All</span><span>▾</span></button><div class="ddp">${[...new Set([...uniq(M[k]),...(LISTS[k]||[])])].sort().map(v=>`<label><input type="checkbox" value="${esc(v)}">${esc(v)}</label>`).join('')}</div>`}
-$('y').innerHTML='<option value="">All</option>'+uniq(x=>x.d.slice(0,4)).map(v=>`<option>${esc(v)}</option>`).join('');months=new Set();$('q').value='';pills();draw()}
+$('y').innerHTML='<option value="">All</option>'+uniq(x=>x.d.slice(0,4)).map(v=>`<option>${esc(v)}</option>`).join('');months=new Set();$('q').value='';const cy=String(new Date().getFullYear());$('y').value=uniq(x=>x.d.slice(0,4)).includes(cy)?cy:'';pills();draw()}
 function pills(){$('mm').innerHTML='<span class="mlab">Month</span>'+MN.map((m,i)=>`<button class="mp ${months.has(i+1)?'on':''}" data-m="${i+1}">${m}</button>`).join('')}
 document.addEventListener('click',e=>{const dd=e.target.closest('.dd');document.querySelectorAll('.dd').forEach(x=>{if(x!==dd)x.classList.remove('open')});if(dd&&e.target.closest('.dd>button'))dd.classList.toggle('open');
 const m=+e.target.dataset?.m;if(m){months.has(m)?months.delete(m):months.add(m);pills();draw()}});
@@ -223,12 +223,12 @@ $(id).innerHTML=L.map(([k,v])=>`<div class="bl" title="${esc(k)}: PKR ${fmt(v)} 
 const TR=[['Total Travel Cost',null],...HEADS.map((n,i)=>[['Air Tickets (Local)','Air Tickets (International)','Hotel','TA DA','Transportation','Visa Processing','Insurance'][i],n]).filter(t=>t[1]!=='Other')];
 let B=[],TY='',DI=0,DT='bar';
 const rows=(i,y)=>B.filter(x=>(!TR[i][1]||x.ty===TR[i][1])&&x.d.startsWith(y));
-const Y=i=>$('y').value||rows(i,'').map(x=>x.d.slice(0,4)).filter(Boolean).sort().pop()||TY;
+const Y=()=>$('y').value||String(new Date().getFullYear());
 const monthly=(i,y)=>{const a=rows(i,y);return MN.map((m,k)=>a.filter(x=>+x.d.slice(5,7)===k+1))};
 const green=()=>MN.map((m,i)=>!months.size||months.has(i+1)?'#2e9e5b':'#b9e0c8');
 function mini(id,type,sets,full){CH[id]?.destroy();CH[id]=new Chart($(id),{type,data:{labels:MN,datasets:sets},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:!!full,position:'top',align:'end'},tooltip:{callbacks:{label:c=>c.dataset.label+': PKR '+fmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:full?12:9}}},y:{display:!!full,beginAtZero:true,ticks:{callback:v=>money(v)}}}}})}
 const set=(y,v,type,c)=>({label:y,data:v,backgroundColor:type==='line'?'rgba(46,158,91,.15)':c,borderColor:type==='line'?(Array.isArray(c)?'#2e9e5b':c):c,fill:type==='line',tension:.35,borderRadius:4});
-function trends(){$('yr').textContent='Jan–Dec · each card shows the latest year with data · click for full detail';
+function trends(){$('yr').textContent='Jan–Dec '+TY+' · click any card for full detail';
 $('tg').innerHTML=TR.map(([l],i)=>`<div class="c tc" data-i="${i}" tabindex="0" role="button"><div class="t"><em class="tl">${l} · ${Y(i)}</em><span>${money(sum(rows(i,Y(i))))}</span></div><div class="cv"><canvas id="t${i}"></canvas></div><div class="hint">Full detail ›</div></div>`).join('');
 TR.forEach((t,i)=>mini('t'+i,'line',[set(Y(i),monthly(i,Y(i)).map(sum),'line','#2e9e5b')]))}
 function detail(){const TY=Y(DI),[l]=TR[DI],all=rows(DI,TY),a=all.filter(x=>!months.size||months.has(+x.d.slice(5,7))),m=monthly(DI,TY),v=m.map(sum),prev=String(TY-1),pm=monthly(DI,prev).map(sum),hasPrev=rows(DI,prev).length;
@@ -249,7 +249,7 @@ $('dv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
 function draw(){const q=$('q').value.toLowerCase(),y=$('y').value;
 B=D.filter(x=>Object.keys(M).every(k=>!sel[k].size||sel[k].has(M[k](x)))&&(!q||(x.sec+' '+x.rm+' '+x.tr+' '+x.p).toLowerCase().includes(q)));
-TY=y||B.map(x=>x.d.slice(0,4)).filter(Boolean).sort().pop()||String(new Date().getFullYear());
+TY=y||String(new Date().getFullYear());
 const R=D.filter(x=>(!y||x.d.startsWith(y))&&(!months.size||months.has(+x.d.slice(5,7)))&&Object.keys(M).every(k=>!sel[k].size||sel[k].has(M[k](x)))&&(!q||(x.sec+' '+x.rm+' '+x.tr+' '+x.p).toLowerCase().includes(q)));
 const of=h=>R.filter(x=>x.ty===h),tot=sum(R),L=of(HEADS[0]),I=of(HEADS[1]),air=[...L,...I];
 const box=(l,a)=>`<div><small>${l}</small><b>${money(sum(a))}</b><span>${a.length} entries</span></div>`;
