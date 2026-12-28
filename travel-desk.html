@@ -202,10 +202,8 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 <h2>Breakdown</h2><div class="g3"><div class="c"><div class="t">Cost by head</div><div id="b1"></div></div><div class="c"><div class="t">Cost by charged company</div><div id="b4"></div></div><div class="c"><div class="t">Top travel agents / vendors</div><div id="b2"></div></div><div class="c"><div class="t">Top travellers</div><div id="b3"></div></div></div>
 <h2>Bookings <small>latest 200</small></h2><div class="tw"><table id="tbl"></table></div></main><div class="dv" id="dv"></div><dialog id="pd" aria-label="Passenger detail"></dialog>
 <script>
-// Google Sheet publish-to-web CSV link
-const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vSBjV1YIoAHwjjJDloxTTZoi8Buk8oZK98cp7bUOCnk9YUOIdCEj8k119FQmEKU74mV-LcG12ECkWDO/pub?gid=146988420&single=true&output=csv';
-// Change the PIN here. This is a screen lock only: anyone who views the page source can read it.
-const PIN='1234';
+// PIN aur data dono Apps Script web app se check/load hote hain
+const API_URL='https://script.google.com/macros/s/AKfycbzlI5ezB1hva_MALVTcBLYnpdAFqxEwzmJBc7pRieZT8_VWEtVeRGicEB1-xnwK3oqW/exec';
 let LISTS={ty:[]};
 
 const $=i=>document.getElementById(i),s=v=>v==null?'':String(v).trim(),fmt=n=>Math.round(n).toLocaleString('en-PK');
@@ -318,9 +316,11 @@ $('pd').onclick=e=>{if(e.target.id==='px')$('pd').close();if(e.target.id==='pa')
 // ---- PIN gate + loading ----
 const gate=on=>{$('gt').hidden=!on;document.body.style.overflow=on?'hidden':''};
 async function load(pin){$('gf').hidden=true;$('fl').hidden=false;$('ge').textContent='';
-try{if(pin!==PIN)throw Error('Incorrect PIN.');const wait=new Promise(r=>setTimeout(r,1800));
-const res=await fetch(CSV_URL,{cache:'no-store'});if(!res.ok)throw Error('Data could not be loaded (HTTP '+res.status+').');
-book(XLSX.read(await res.text(),{type:'string',raw:true}),'Live Google Sheet');await wait;gate(false)}
+try{const wait=new Promise(r=>setTimeout(r,1800));
+const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({pin})});
+const out=await res.json().catch(()=>{throw Error('Apps Script did not return data. Check the deployment.')});
+if(!out.ok)throw Error(out.error||'Data could not be loaded.');
+book(XLSX.read(out.csv,{type:'string',raw:true}),'Live Google Sheet');await wait;gate(false)}
 catch(e){$('fl').hidden=true;$('gf').hidden=false;$('ge').textContent=e.message;$('pin').value='';$('pin').focus()}}
 $('eye').onclick=()=>{const on=$('pin').type==='password';$('pin').type=on?'text':'password';$('eye').setAttribute('aria-pressed',on);$('eye').setAttribute('aria-label',on?'Hide PIN':'Show PIN')};
 $('gf').onsubmit=e=>{e.preventDefault();const v=$('pin').value.trim();if(v)load(v)};
