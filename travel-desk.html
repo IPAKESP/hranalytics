@@ -218,7 +218,8 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 #gf{border-color:#d5ebda}
 .bp{background:linear-gradient(135deg,#2e9e5b,#14532d);color:#fff;border-bottom-color:#fff}#gf .bp h2{color:#fff}.rt span{border-bottom-color:rgba(255,255,255,.55)}
 #gf #pin{background:#f5fbf6;border-color:#d5ebda}#gf #pin:focus{border-color:#2e9e5b;box-shadow:0 0 0 4px #cdeed8}
-#fl .sky svg{fill:#14532d}</style></head><body><div id="gt" role="dialog" aria-modal="true" aria-label="Enter PIN">
+#fl .sky svg{fill:#14532d}</style><style>/* header stays visible on the PIN screen */
+header{z-index:101}#gt{top:var(--gh,64px);overflow:auto;place-items:safe center}</style></head><body><div id="gt" role="dialog" aria-label="Enter PIN">
 <form id="gf"><div class="bp"><small>✈ Boarding pass</small><h2>Travel Desk</h2><div class="rt"><b>PIN<i>Gate</i></b><span>✈</span><b>DASH<i>Board</i></b></div></div><label for="pin">Enter your PIN to board</label><div class="pw"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••"><button type="button" id="eye" aria-label="Show PIN" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button class="go">Board now →</button><p id="ge" role="alert"></p></form>
 <div id="fl" hidden><div class="sky"><i></i><i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div><p role="status">Loading your travel data…</p></div></div>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'TD'}))"><div><h1>Travel Desk Dashboard</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
@@ -353,5 +354,6 @@ book(XLSX.read(out.csv,{type:'string',raw:true}),'Live Google Sheet');await wait
 catch(e){$('fl').hidden=true;$('gf').hidden=false;$('ge').textContent=e.message;$('pin').value='';$('pin').focus()}}
 $('eye').onclick=()=>{const on=$('pin').type==='password';$('pin').type=on?'text':'password';$('eye').setAttribute('aria-pressed',on);$('eye').setAttribute('aria-label',on?'Hide PIN':'Show PIN')};
 $('gf').onsubmit=e=>{e.preventDefault();const v=$('pin').value.trim();if(v)load(v)};
+new ResizeObserver(()=>$('gt').style.setProperty('--gh',document.querySelector('header').offsetHeight+'px')).observe(document.querySelector('header'));
 $('st').textContent='Locked';gate(true);$('pin').focus();
 </script></body></html>
