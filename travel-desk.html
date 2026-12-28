@@ -170,16 +170,21 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 .ddp{display:none;position:absolute;left:0;top:calc(100% + 6px);min-width:210px;max-height:280px;overflow:auto;padding:5px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.18);z-index:30}
 .dd.open .ddp{display:block}.ddp label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:12.5px;color:var(--tx);font-weight:500;cursor:pointer;white-space:nowrap}
 .ddp label:hover{background:var(--pl)}.ddp input{accent-color:var(--pr)}.ddp label.no{opacity:.5}
-</style><style>.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px;margin-top:12px}.g3 .bl{grid-template-columns:minmax(0,140px) 1fr 70px}</style></head><body>
+</style><style>.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px;margin-top:12px}.g3 .bl{grid-template-columns:minmax(0,140px) 1fr 70px}</style><style>.sw{position:relative;flex:1;min-width:230px;max-width:320px}.sw input{width:100%}
+.sgl{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:40;background:var(--sf);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.2);max-height:320px;overflow:auto}
+.sgl button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;color:var(--tx);padding:9px 12px;font:500 13px Figtree,sans-serif;cursor:pointer;text-align:left}.sgl button:hover,.sgl button:focus-visible{background:var(--pl)}.sgl span{color:var(--mu);white-space:nowrap}.sgl>div{padding:10px 12px}
+#pd{margin:auto;width:min(1100px,94vw);max-height:90vh;overflow:auto;padding:20px 22px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:18px}#pd::backdrop{background:rgba(0,0,0,.45)}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:start}#pd h2{margin:0}
+.pr{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}.pr label{display:grid;gap:3px;font-size:12px;font-weight:600}.pr input{padding:7px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);font:500 13px Figtree,sans-serif}</style></head><body>
 <header><img class="logo" src="logo.png" alt="Logo" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'logo',textContent:'TD'}))"><div><h1>Travel Desk Dashboard</h1><div class="sub" id="st">Loading data…</div></div><div class="sp"></div>
 <nav class="nav"><a class="nl" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a><a class="nl on" href="travel-desk.html">Travel Desk</a></nav>
 </header>
 <main><div class="err" id="er"></div>
-<div class="bar"><div class="row"><div class="f"><label for="y">Year</label><select id="y"></select></div><div class="f"><label>Head</label><div class="dd" id="ty"></div></div><div class="f"><label>Company</label><div class="dd" id="co"></div></div><div class="f"><label>Charged company</label><div class="dd" id="ch"></div></div><div class="f"><label>Travel agent</label><div class="dd" id="ag"></div></div><div class="f"><label>Traveller</label><div class="dd" id="p"></div></div><input type="search" id="q" placeholder="Search sector, remarks…"><button class="btn" id="rs">Reset</button></div><div class="row" id="mm" style="margin-top:6px"></div></div>
+<div class="bar"><div class="row"><div class="f"><label for="y">Year</label><select id="y"></select></div><div class="f"><label>Company</label><div class="dd" id="co"></div></div><div class="f"><label>Charged company</label><div class="dd" id="ch"></div></div><div class="f"><label>Travel agent</label><div class="dd" id="ag"></div></div><div class="f"><label>Traveller</label><div class="dd" id="p"></div></div><div class="sw"><input type="search" id="q" placeholder="Search by employee code or passenger name…" autocomplete="off" aria-label="Employee code or passenger name"><div id="sg" class="sgl"></div></div><button class="btn" id="rs">Reset</button></div><div class="row" id="mm" style="margin-top:6px"></div></div>
 <h2>Travel cost <small id="cnt"></small></h2><div class="kg" id="kg"></div><div class="ins" id="ins"></div>
 <h2>Month-wise trends <small id="yr"></small></h2><div class="tg" id="tg"></div>
 <h2>Breakdown</h2><div class="g3"><div class="c"><div class="t">Cost by head</div><div id="b1"></div></div><div class="c"><div class="t">Cost by charged company</div><div id="b4"></div></div><div class="c"><div class="t">Top travel agents / vendors</div><div id="b2"></div></div><div class="c"><div class="t">Top travellers</div><div id="b3"></div></div></div>
-<h2>Bookings <small>latest 200</small></h2><div class="tw"><table id="tbl"></table></div></main><div class="dv" id="dv"></div>
+<h2>Bookings <small>latest 200</small></h2><div class="tw"><table id="tbl"></table></div></main><div class="dv" id="dv"></div><dialog id="pd" aria-label="Passenger detail"></dialog>
 <script>
 // Google Sheet publish-to-web CSV links
 const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRtLDOY9JEtBn4uuNOA3PIBlnOvxVz8fGQlIyUTRDyS1DQ33eTVDYHznz6kHNt7_Q/pub?output=csv';
@@ -188,10 +193,10 @@ let LISTS={ty:[]};
 const $=i=>document.getElementById(i),s=v=>v==null?'':String(v).trim(),fmt=n=>Math.round(n).toLocaleString('en-PK');
 const esc=v=>s(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const COLS=['Company','Charged Company','Travel Category','Passenger Name','Date Of Travels Desc','Sector From','Sector To','Booking Date','Final Amount','Difference / Cost Save','Travel Agent','Remarks','Payment Status'];
-let D=[],charts={};
+let D=[],charts={},HASEC=false;
 function num(v){if(typeof v==='number')return v;const x=s(v).replace(/,/g,'');return /^-?\d+(\.\d+)?$/.test(x)?+x:null}
 function company(c){const u=c.toUpperCase();if(!u)return'Not specified';if(u.includes('BRUCKNER'))return'Brückner';if(u.includes('CONNECT'))return'IPAK Connect';if(u.includes('PETPAK'))return u.includes('IPAK')?'IPAK / PETPAK':'PETPAK';if(u.includes('BOARD'))return'IPAK Board';if(u.startsWith('IPAK'))return'IPAK';return c}
-// Head sheet ke "Travel Category" column se banta hai
+// Head is derived from the sheet's "Travel Category" column
 const HEADS=['Air Ticket (Local)','Air Ticket (International)','Hotel','TA DA','Transportation','Visa Processing','Insurance','Ticket Charges / Other','Meals / Arrangement','Review Required'];
 const LB={'Air Ticket (Local)':'Air Tickets (Local)','Air Ticket (International)':'Air Tickets (International)'};
 const INTL=/\b(DXB|ORD|USA|PVG|PKX|CSX|CAN|SHA|CTU|TFU|BKK|HKT|KUL|DUS|GRU|OPO|LIS|BCN|IST|LHR|JFK|JKF|ATH|NAP|GVA|AUH|SHJ|CAI|HFE|WNZ|JED|RUH|FRA|NUE|BRU|SZG|SIN|DOH|MCT|MXP)\b/;
@@ -200,20 +205,20 @@ if(/air/.test(c))return HEADS[INTL.test(all)||/dubai|china|germany|saudi|bangkok
 if(/hotel/.test(c))return'Hotel';if(/ta\s*[\/&-]?\s*da/.test(c))return'TA DA';if(/transport/.test(c))return'Transportation';
 if(/visa/.test(c))return'Visa Processing';if(/insur/.test(c))return'Insurance';if(/ticket charge/.test(c))return'Ticket Charges / Other';
 if(/meal/.test(c))return'Meals / Arrangement';return'Review Required'}
-function prep(rows){return rows.map(r=>{const[c,cc,cat,p,tr,sf,st,bd,am,sv,ag,rm,ps]=r;let g=s(ag);if(/^direct$/i.test(g))g='Direct';
+function prep(rows){return rows.map(r=>{const[c,cc,cat,p,tr,sf,st,bd,am,sv,ag,rm,ps,ec]=r;let g=s(ag);if(/^direct$/i.test(g))g='Direct';
 const sec=[s(sf),s(st)].filter(Boolean).join('-');
-return{co:company(s(c)),ch:s(cc)||'Not specified',ty:type(s(cat),[sec,s(tr),s(rm)].join(' '),s(am)),p:s(p)||'Not specified',tr:s(tr),sec,d:s(bd),amt:num(am),raw:s(am),save:num(sv)||0,ag:g||'Not specified',rm:s(rm),ps:s(ps)}}).filter(x=>x.d||x.raw||x.p!=='Not specified')}
+return{co:company(s(c)),ch:s(cc)||'Not specified',ty:type(s(cat),[sec,s(tr),s(rm)].join(' '),s(am)),p:s(p)||'Not specified',tr:s(tr),sec,d:s(bd),amt:num(am),raw:s(am),save:num(sv)||0,ag:g||'Not specified',rm:s(rm),ps:s(ps),ec:s(ec),td:s(tr)}}).filter(x=>x.d||x.raw||x.p!=='Not specified')}
 
 const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-const M={ty:x=>x.ty,co:x=>x.co,ch:x=>x.ch,ag:x=>x.ag,p:x=>x.p},sel={},CH={};let months=new Set();
+const M={co:x=>x.co,ch:x=>x.ch,ag:x=>x.ag,p:x=>x.p},sel={},CH={};let months=new Set();
 const uniq=g=>[...new Set(D.map(g).filter(Boolean))].sort();
 function filters(){for(const k in M){sel[k]=new Set();$(k).classList.remove('open');$(k).innerHTML=`<button type="button"><span>All</span><span>▾</span></button><div class="ddp">${[...new Set([...uniq(M[k]),...(LISTS[k]||[])])].sort().map(v=>`<label><input type="checkbox" value="${esc(v)}">${esc(v)}</label>`).join('')}</div>`}
-$('y').innerHTML='<option value="">All</option>'+uniq(x=>x.d.slice(0,4)).map(v=>`<option>${esc(v)}</option>`).join('');months=new Set();$('q').value='';const cy=String(new Date().getFullYear());$('y').value=uniq(x=>x.d.slice(0,4)).includes(cy)?cy:'';pills();draw()}
+$('y').innerHTML='<option value="">All</option>'+uniq(x=>x.d.slice(0,4)).map(v=>`<option>${esc(v)}</option>`).join('');months=new Set();$('q').value='';$('sg').innerHTML='';const cy=String(new Date().getFullYear());$('y').value=uniq(x=>x.d.slice(0,4)).includes(cy)?cy:'';pills();draw()}
 function pills(){$('mm').innerHTML='<span class="mlab">Month</span>'+MN.map((m,i)=>`<button class="mp ${months.has(i+1)?'on':''}" data-m="${i+1}">${m}</button>`).join('')}
 document.addEventListener('click',e=>{const dd=e.target.closest('.dd');document.querySelectorAll('.dd').forEach(x=>{if(x!==dd)x.classList.remove('open')});if(dd&&e.target.closest('.dd>button'))dd.classList.toggle('open');
 const m=+e.target.dataset?.m;if(m){months.has(m)?months.delete(m):months.add(m);pills();draw()}});
 for(const k in M)$(k).onchange=e=>{const s_=sel[k];e.target.checked?s_.add(e.target.value):s_.delete(e.target.value);$(k).querySelector('span').textContent=s_.size?(s_.size===1?[...s_][0]:s_.size+' selected'):'All';$(k).classList.toggle('sel',!!s_.size);draw()};
-$('y').onchange=draw;$('q').oninput=draw;$('rs').onclick=filters;
+$('y').onchange=draw;$('rs').onclick=filters;
 
 const sum=a=>a.reduce((t,x)=>t+(x.amt||0),0),money=n=>n>=1e6?(n/1e6).toFixed(2)+' M':fmt(n);
 function group(R,g){const o={};R.forEach(x=>{const k=g(x);if(k)o[k]=(o[k]||0)+(x.amt||0)});return Object.entries(o)}
@@ -247,10 +252,10 @@ $('tg').onclick=e=>{const c=e.target.closest('.tc');if(c)openD(+c.dataset.i)};
 $('tg').onkeydown=e=>{const c=e.target.closest('.tc');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openD(+c.dataset.i)}};
 $('dv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return closeD();if(b.dataset.j)DI=+b.dataset.j;if(b.dataset.ty)DT=b.dataset.ty;detail()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
-function draw(){const q=$('q').value.toLowerCase(),y=$('y').value;
-B=D.filter(x=>Object.keys(M).every(k=>!sel[k].size||sel[k].has(M[k](x)))&&(!q||(x.sec+' '+x.rm+' '+x.tr+' '+x.p).toLowerCase().includes(q)));
+function draw(){const y=$('y').value;
+B=D.filter(x=>Object.keys(M).every(k=>!sel[k].size||sel[k].has(M[k](x))));
 TY=y||String(new Date().getFullYear());
-const R=D.filter(x=>(!y||x.d.startsWith(y))&&(!months.size||months.has(+x.d.slice(5,7)))&&Object.keys(M).every(k=>!sel[k].size||sel[k].has(M[k](x)))&&(!q||(x.sec+' '+x.rm+' '+x.tr+' '+x.p).toLowerCase().includes(q)));
+const R=D.filter(x=>(!y||x.d.startsWith(y))&&(!months.size||months.has(+x.d.slice(5,7)))&&Object.keys(M).every(k=>!sel[k].size||sel[k].has(M[k](x))));
 const of=h=>R.filter(x=>x.ty===h),tot=sum(R),L=of(HEADS[0]),I=of(HEADS[1]),air=[...L,...I];
 const box=(l,a)=>`<div><small>${l}</small><b>${money(sum(a))}</b><span>${a.length} entries</span></div>`;
 const card=(ic,l,a)=>`<div class="k"><i class="ic">${ic}</i><div class="l">${l}</div><div class="v">${money(sum(a))}</div><div class="d">${a.length} entries · ${tot?(sum(a)/tot*100).toFixed(1):0}% of total</div></div>`;
@@ -262,12 +267,39 @@ trends();bars('b1',group(R,x=>x.ty==='Review Required'?'':x.ty),tot);bars('b4',g
 $('tbl').innerHTML='<tr><th>Date<th>Passenger<th>Company<th>Charged to<th>Head<th>Travel / Sector<th>Agent<th>Amount (PKR)</tr>'+[...R].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,200).map(x=>`<tr><td>${esc(x.d)}<td>${esc(x.p)}<td>${esc(x.co)}<td>${esc(x.ch)}<td>${esc(x.ty)}<td>${esc([x.tr,x.sec].filter(Boolean).join(' · '))}<td>${esc(x.ag)}<td>${x.amt!=null?fmt(x.amt):esc(x.raw)}`).join('')}
 function iso(v){if(v==null||v==='')return'';let t=v instanceof Date?new Date(+v+432e5):new Date(v);return isNaN(t)?'':t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function book(wb,label){const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null}),h=a.findIndex(r=>r.some(v=>s(v)==='Passenger Name'));if(h<0)throw Error('Column headings not found');const ix=COLS.map(c=>a[h].findIndex(v=>s(v)===c));if(ix.includes(-1))throw Error('Column missing: '+COLS[ix.indexOf(-1)]);
+const ei=a[h].findIndex(v=>/^(emp(loyee)?|e)[\s._-]*(code|id|no|number|#)\.?$/i.test(s(v)));HASEC=ei>=0;ix.push(ei);
 show(a.slice(h+1).map(r=>ix.map((i,k)=>k===7?iso(r[i]):r[i])),label)}
 function show(rows,label){D=prep(rows);$('st').textContent=label+' · '+D.length+' entries';$('er').style.display='none';filters()}
 const fail=e=>{$('er').textContent='Data could not be loaded: '+e.message;$('er').style.display='block'};
-LISTS.ty=HEADS;
 const csv=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(t=>XLSX.read(t,{type:'string',raw:true}));
 async function load(){$('st').textContent='Loading data from Google Sheet…';
 try{book(await csv(CSV_URL),'Live Google Sheet')}catch(e){fail(e);$('st').textContent='Data could not be loaded'}}
+
+// ---- Passenger search + detail popup ----
+const nk=v=>s(v).toLowerCase().replace(/\s+/g,' ');
+function people(){const codes={},m=new Map();D.forEach(x=>{if(x.ec)(codes[nk(x.p)]??=new Set()).add(x.ec)});
+D.forEach(x=>{if(x.p==='Not specified')return;const c=codes[nk(x.p)],code=x.ec||(c?.size===1?[...c][0]:''),k=nk(x.p)+'|'+nk(code);
+if(!m.has(k))m.set(k,{name:x.p,code,rows:[]});m.get(k).rows.push(x)});return[...m.values()].sort((a,b)=>a.name.localeCompare(b.name))}
+let HITS=[],P=null,F='',T='';
+function suggest(){const q=nk($('q').value);if(!q){$('sg').innerHTML='';HITS=[];return}
+HITS=people().filter(p=>nk(p.name).includes(q)||nk(p.code).includes(q)).slice(0,8);
+$('sg').innerHTML=HITS.map((p,i)=>`<button type="button" data-i="${i}"><b>${esc(p.name)}</b><span>${p.code?esc(p.code)+' · ':''}${p.rows.length} entries</span></button>`).join('')||`<div class="nd">No records found${HASEC?'':' (the sheet has no Employee Code column)'}</div>`}
+function openP(p){if(!p)return;P=p;F=T='';$('sg').innerHTML='';
+const u=g=>esc([...new Set(p.rows.map(g).filter(v=>v&&v!=='Not specified'))].join(', ')||'–');
+$('pd').innerHTML=`<div class="ph"><div><h2>${esc(p.name)}</h2><div class="nd">Employee code: ${p.code?esc(p.code):'Not available in sheet'}</div></div><button class="btn" id="px">Close ✕</button></div>
+<div class="nd">Company: ${u(x=>x.co)} · Charged to: ${u(x=>x.ch)}</div>
+<div class="pr"><label>From<input type="date" id="pf"></label><label>To<input type="date" id="pt"></label><button class="btn" id="pa">All dates</button></div><div id="pb"></div>`;
+body();$('pd').showModal()}
+function body(){if(F&&T&&F>T){$('pb').innerHTML='<p class="nd">The "From" date must be on or before the "To" date.</p>';return}
+const a=P.rows.filter(x=>(!F||x.d>=F)&&(!T||(x.d&&x.d<=T))).sort((x,y)=>y.d.localeCompare(x.d));
+const st=(l,v)=>`<div><small>${l}</small><b>${v}</b></div>`;
+$('pb').innerHTML=`<div class="sg">${st('Total (PKR)',fmt(sum(a)))}${st('Entries',a.length)}${st('Cost saving',fmt(a.reduce((t,x)=>t+x.save,0)))}${st('Payment pending',a.filter(x=>/pending/i.test(x.ps)).length)}${group(a,x=>x.ty).filter(e=>e[1]>0).map(([k,v])=>st(esc(k),fmt(v))).join('')}</div>
+<div class="tw"><table><tr><th>Booking date<th>Travel dates<th>Head<th>Sector<th>Company<th>Charged to<th>Agent<th>Amount<th>Saving<th>Payment<th>Remarks</tr>${a.map(x=>`<tr><td>${esc(x.d)}<td>${esc(x.td)}<td>${esc(x.ty)}<td>${esc(x.sec)}<td>${esc(x.co)}<td>${esc(x.ch)}<td>${esc(x.ag)}<td>${x.amt!=null?fmt(x.amt):esc(x.raw)}<td>${x.save?fmt(x.save):'–'}<td>${esc(x.ps)}<td>${esc(x.rm)}`).join('')||'<tr><td colspan="11">No entries in this date range.'}</table></div>`}
+$('q').oninput=suggest;$('q').onfocus=suggest;
+$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openP(HITS[0])}};
+$('sg').onclick=e=>{const b=e.target.closest('button');if(b)openP(HITS[+b.dataset.i])};
+document.addEventListener('click',e=>{if(!e.target.closest('.sw'))$('sg').innerHTML=''});
+$('pd').onchange=e=>{if(e.target.id==='pf')F=e.target.value;if(e.target.id==='pt')T=e.target.value;body()};
+$('pd').onclick=e=>{if(e.target.id==='px')$('pd').close();if(e.target.id==='pa'){F=T='';$('pf').value=$('pt').value='';body()}};
 load();
 </script></body></html>
