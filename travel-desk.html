@@ -33,7 +33,7 @@ h2{font-size:16px;font-weight:800;margin:26px 0 12px;display:flex;align-items:ce
 .g2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}.g2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}.g2>.c,.g2b>.c{min-width:0;overflow:hidden}.cv canvas{max-width:100%}
 .tw{overflow:auto;max-height:480px;border:1px solid var(--bd);border-radius:14px;background:var(--sf)}
 table{border-collapse:collapse;width:100%;font-size:13px}th{position:sticky;top:0;background:var(--pl);color:var(--pd);text-align:right;padding:10px 12px;cursor:pointer;white-space:nowrap;font-weight:700}
-th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}td{padding:9px 12px;border-top:1px solid var(--bd);text-align:right;font-variant-numeric:tabular-nums}tr:hover td{background:var(--sf2)}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}#tbl th:nth-child(-n+6),#tbl td:nth-child(-n+6){text-align:left}td{padding:9px 12px;border-top:1px solid var(--bd);text-align:right;font-variant-numeric:tabular-nums}tr:hover td{background:var(--sf2)}
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700}.pill.h{background:#fde3dc;color:#a3321c}.pill.m{background:#fff0c9;color:#7a5a00}.pill.l{background:var(--pl);color:var(--pd)}
 .msg{padding:40px;text-align:center;color:var(--mu)}.err{background:#fde3dc;color:#8b2a16;padding:12px 16px;border-radius:12px;margin-top:12px;display:none}
 @media(max-width:900px){.g2,.g2b{grid-template-columns:1fr}main{padding:14px}header{padding:10px 14px}}
@@ -175,37 +175,37 @@ img.logo{width:auto;height:36px;max-width:150px;object-fit:contain;background:no
 <nav class="nav"><a class="nl" href="index.html">Home</a><a class="nl" href="hrbp.html">HRBP</a><a class="nl" href="employeeservices.html">Employee Services</a><a class="nl" href="admin.html">Admin Service</a><a class="nl" href="cost-analysis.html">Cost Analysis</a><a class="nl on" href="travel-desk.html">Travel Desk</a></nav>
 </header>
 <main><div class="err" id="er"></div>
-<div class="bar"><div class="row"><div class="f"><label for="y">Year</label><select id="y"></select></div><div class="f"><label>Head</label><div class="dd" id="ty"></div></div><div class="f"><label>Company</label><div class="dd" id="co"></div></div><div class="f"><label>Travel agent</label><div class="dd" id="ag"></div></div><div class="f"><label>Traveller</label><div class="dd" id="p"></div></div><input type="search" id="q" placeholder="Search sector, remarks…"><button class="btn" id="rs">Reset</button></div><div class="row" id="mm" style="margin-top:6px"></div></div>
+<div class="bar"><div class="row"><div class="f"><label for="y">Year</label><select id="y"></select></div><div class="f"><label>Head</label><div class="dd" id="ty"></div></div><div class="f"><label>Company</label><div class="dd" id="co"></div></div><div class="f"><label>Charged company</label><div class="dd" id="ch"></div></div><div class="f"><label>Travel agent</label><div class="dd" id="ag"></div></div><div class="f"><label>Traveller</label><div class="dd" id="p"></div></div><input type="search" id="q" placeholder="Search sector, remarks…"><button class="btn" id="rs">Reset</button></div><div class="row" id="mm" style="margin-top:6px"></div></div>
 <h2>Travel cost <small id="cnt"></small></h2><div class="kg" id="kg"></div><div class="ins" id="ins"></div>
 <h2>Month-wise trends <small id="yr"></small></h2><div class="tg" id="tg"></div>
-<h2>Breakdown</h2><div class="g3"><div class="c"><div class="t">Cost by head</div><div id="b1"></div></div><div class="c"><div class="t">Top travel agents / vendors</div><div id="b2"></div></div><div class="c"><div class="t">Top travellers</div><div id="b3"></div></div></div>
+<h2>Breakdown</h2><div class="g3"><div class="c"><div class="t">Cost by head</div><div id="b1"></div></div><div class="c"><div class="t">Cost by charged company</div><div id="b4"></div></div><div class="c"><div class="t">Top travel agents / vendors</div><div id="b2"></div></div><div class="c"><div class="t">Top travellers</div><div id="b3"></div></div></div>
 <h2>Bookings <small>latest 200</small></h2><div class="tw"><table id="tbl"></table></div></main><div class="dv" id="dv"></div>
 <script>
 // Google Sheet publish-to-web CSV links
-const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQhDXHJKoEymSE5LCZjuPUSqZeHQLzn-ayyelAGlEXenuaTkgflTq6j03LLz806OWdDRV6ohw-48XLr/pub?gid=981461930&single=true&output=csv';
-const LISTS_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vQhDXHJKoEymSE5LCZjuPUSqZeHQLzn-ayyelAGlEXenuaTkgflTq6j03LLz806OWdDRV6ohw-48XLr/pub?gid=315403049&single=true&output=csv';
-let LISTS={co:[],ag:[],ty:[]};
+const CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRtLDOY9JEtBn4uuNOA3PIBlnOvxVz8fGQlIyUTRDyS1DQ33eTVDYHznz6kHNt7_Q/pub?output=csv';
+let LISTS={ty:[]};
 
 const $=i=>document.getElementById(i),s=v=>v==null?'':String(v).trim(),fmt=n=>Math.round(n).toLocaleString('en-PK');
 const esc=v=>s(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const COLS=['Company','Description','Passenger Name','Date Of Travels Desc','Sector','Booking Date','Final Amount','Difference / Cost Save','Travel Agent','Remarks','Payment Status'];
+const COLS=['Company','Charged Company','Travel Category','Passenger Name','Date Of Travels Desc','Sector From','Sector To','Booking Date','Final Amount','Difference / Cost Save','Travel Agent','Remarks','Payment Status'];
 let D=[],charts={};
 function num(v){if(typeof v==='number')return v;const x=s(v).replace(/,/g,'');return /^-?\d+(\.\d+)?$/.test(x)?+x:null}
 function company(c){const u=c.toUpperCase();if(!u)return'Not specified';if(u.includes('BRUCKNER'))return'Brückner';if(u.includes('CONNECT'))return'IPAK Connect';if(u.includes('PETPAK'))return u.includes('IPAK')?'IPAK / PETPAK':'PETPAK';if(u.includes('BOARD'))return'IPAK Board';if(u.startsWith('IPAK'))return'IPAK';return c}
-const HEADS=['Air Ticket (Local)','Air Ticket (International)','Hotel','TA DA','Transportation','Visa Processing','Insurance','Other'];
-function type(d,tr,r,sec,ag,am){const all=[d,tr,r,sec].join(' '),x=all.toLowerCase(),k=d.toLowerCase(),t=k||x;
-if(/\bta\s*[\/&-]?\s*da\b|daily allowance|per ?diem/.test(x))return'TA DA';
-if(/insur/.test(t))return'Insurance';if(/visa/.test(t))return'Visa Processing';
-if(/hotel/.test(k))return'Hotel';if(/vehicle|train/.test(k)||ag==='Car Care')return'Transportation';
-const air=/air ticket/.test(k);
-if(!air){if(k)return'Other';if(/hotel|room|stay/.test(x))return'Hotel';if(/rent a car|car rental|vehicle|transport|taxi/.test(x))return'Transportation';if(!/tkt|ticket|flight|\bair\b|pia|jinnah/.test(x))return'Other'}
-const intl=/^int/.test(k)||/\b(DXB|ORD|USA|PVG|PKX|CSX|CAN|SHA|CTU|TFU|BKK|HKT|KUL|DUS|GRU|OPO|LIS|BCN|IST|LHR|JFK|ATH|NAP|GVA|AUH|SHJ|CAI|HFE|WNZ|JED|RUH)\b/.test(all)||/dubai|china|chengdu|germany|jubail|saudi|bangkok|international/.test(x)||/AED|SAR|USD|EUR/i.test(am);
-return HEADS[intl?1:0]}
-function prep(rows){return rows.map(r=>{const[c,d,p,tr,sec,bd,am,sv,ag,rm,ps]=r;let g=s(ag);if(/^direct$/i.test(g))g='Direct';
-return{co:company(s(c)),ty:type(s(d),s(tr),s(rm),s(sec),g,s(am)),p:s(p)||'Not specified',tr:s(tr),sec:s(sec),d:s(bd),amt:num(am),raw:s(am),save:num(sv)||0,ag:g||'Not specified',rm:s(rm),ps:s(ps)}}).filter(x=>x.d||x.raw||x.p!=='Not specified')}
+// Head sheet ke "Travel Category" column se banta hai
+const HEADS=['Air Ticket (Local)','Air Ticket (International)','Hotel','TA DA','Transportation','Visa Processing','Insurance','Ticket Charges / Other','Meals / Arrangement','Review Required'];
+const LB={'Air Ticket (Local)':'Air Tickets (Local)','Air Ticket (International)':'Air Tickets (International)'};
+const INTL=/\b(DXB|ORD|USA|PVG|PKX|CSX|CAN|SHA|CTU|TFU|BKK|HKT|KUL|DUS|GRU|OPO|LIS|BCN|IST|LHR|JFK|JKF|ATH|NAP|GVA|AUH|SHJ|CAI|HFE|WNZ|JED|RUH|FRA|NUE|BRU|SZG|SIN|DOH|MCT|MXP)\b/;
+function type(cat,all,am){const c=cat.toLowerCase();
+if(/air/.test(c))return HEADS[INTL.test(all)||/dubai|china|germany|saudi|bangkok|international|milan/i.test(all)||/AED|SAR|USD|EUR/i.test(am)?1:0];
+if(/hotel/.test(c))return'Hotel';if(/ta\s*[\/&-]?\s*da/.test(c))return'TA DA';if(/transport/.test(c))return'Transportation';
+if(/visa/.test(c))return'Visa Processing';if(/insur/.test(c))return'Insurance';if(/ticket charge/.test(c))return'Ticket Charges / Other';
+if(/meal/.test(c))return'Meals / Arrangement';return'Review Required'}
+function prep(rows){return rows.map(r=>{const[c,cc,cat,p,tr,sf,st,bd,am,sv,ag,rm,ps]=r;let g=s(ag);if(/^direct$/i.test(g))g='Direct';
+const sec=[s(sf),s(st)].filter(Boolean).join('-');
+return{co:company(s(c)),ch:s(cc)||'Not specified',ty:type(s(cat),[sec,s(tr),s(rm)].join(' '),s(am)),p:s(p)||'Not specified',tr:s(tr),sec,d:s(bd),amt:num(am),raw:s(am),save:num(sv)||0,ag:g||'Not specified',rm:s(rm),ps:s(ps)}}).filter(x=>x.d||x.raw||x.p!=='Not specified')}
 
 const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
-const M={ty:x=>x.ty,co:x=>x.co,ag:x=>x.ag,p:x=>x.p},sel={},CH={};let months=new Set();
+const M={ty:x=>x.ty,co:x=>x.co,ch:x=>x.ch,ag:x=>x.ag,p:x=>x.p},sel={},CH={};let months=new Set();
 const uniq=g=>[...new Set(D.map(g).filter(Boolean))].sort();
 function filters(){for(const k in M){sel[k]=new Set();$(k).classList.remove('open');$(k).innerHTML=`<button type="button"><span>All</span><span>▾</span></button><div class="ddp">${[...new Set([...uniq(M[k]),...(LISTS[k]||[])])].sort().map(v=>`<label><input type="checkbox" value="${esc(v)}">${esc(v)}</label>`).join('')}</div>`}
 $('y').innerHTML='<option value="">All</option>'+uniq(x=>x.d.slice(0,4)).map(v=>`<option>${esc(v)}</option>`).join('');months=new Set();$('q').value='';const cy=String(new Date().getFullYear());$('y').value=uniq(x=>x.d.slice(0,4)).includes(cy)?cy:'';pills();draw()}
@@ -220,7 +220,7 @@ function group(R,g){const o={};R.forEach(x=>{const k=g(x);if(k)o[k]=(o[k]||0)+(x
 const top8=e=>e.sort((a,b)=>b[1]-a[1]).slice(0,8);
 function bars(id,e,tot){const L=e.filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8),max=L[0]?.[1]||1;
 $(id).innerHTML=L.map(([k,v])=>`<div class="bl" title="${esc(k)}: PKR ${fmt(v)} (${(v/tot*100).toFixed(1)}%)"><span class="bn">${esc(k)}</span><span class="bt"><i style="width:${v/max*100}%"></i></span><b>${money(v)}</b></div>`).join('')||'<div class="nd">No data</div>'}
-const TR=[['Total Travel Cost',null],...HEADS.map((n,i)=>[['Air Tickets (Local)','Air Tickets (International)','Hotel','TA DA','Transportation','Visa Processing','Insurance'][i],n]).filter(t=>t[1]!=='Other')];
+const TR=[['Total Travel Cost',null],...HEADS.map(n=>[LB[n]||n,n])];
 let B=[],TY='',DI=0,DT='bar';
 const rows=(i,y)=>B.filter(x=>(!TR[i][1]||x.ty===TR[i][1])&&x.d.startsWith(y));
 const Y=()=>$('y').value||String(new Date().getFullYear());
@@ -254,23 +254,20 @@ const R=D.filter(x=>(!y||x.d.startsWith(y))&&(!months.size||months.has(+x.d.slic
 const of=h=>R.filter(x=>x.ty===h),tot=sum(R),L=of(HEADS[0]),I=of(HEADS[1]),air=[...L,...I];
 const box=(l,a)=>`<div><small>${l}</small><b>${money(sum(a))}</b><span>${a.length} entries</span></div>`;
 const card=(ic,l,a)=>`<div class="k"><i class="ic">${ic}</i><div class="l">${l}</div><div class="v">${money(sum(a))}</div><div class="d">${a.length} entries · ${tot?(sum(a)/tot*100).toFixed(1):0}% of total</div></div>`;
-$('kg').innerHTML=`<div class="k hero"><div class="l">Total Travel Cost (PKR)</div><div class="v">${money(tot)}</div><div class="d">${R.length} bookings</div><div class="lc">${box('Air Local',L)}${box('Air International',I)}</div></div>`+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>','Air Tickets (Local / Intl)',air)+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 3h16v18h-6v-4h-4v4H4zm3 3v2h3V6zm7 0v2h3V6zM7 11v2h3v-2zm7 0v2h3v-2z"/></svg>','Hotel',of('Hotel'))+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h20v12H2zm10 2.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>','TA DA',of('TA DA'))+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 11l1.5-5h11L19 11l2 2v6h-3v-2H6v2H3v-6zm2.2 0h9.6L16 8H8zM7 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>','Transportation Cost',of('Transportation'))+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2h14v20H5zm7 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM8 17v2h8v-2z"/></svg>','Visa Processing',of('Visa Processing'))+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z"/></svg>','Insurance',of('Insurance'));
+$('kg').innerHTML=`<div class="k hero"><div class="l">Total Travel Cost (PKR)</div><div class="v">${money(tot)}</div><div class="d">${R.length} bookings</div><div class="lc">${box('Air Local',L)}${box('Air International',I)}</div></div>`+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>','Air Tickets (Local / Intl)',air)+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 3h16v18h-6v-4h-4v4H4zm3 3v2h3V6zm7 0v2h3V6zM7 11v2h3v-2zm7 0v2h3v-2z"/></svg>','Hotel',of('Hotel'))+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 6h20v12H2zm10 2.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>','TA DA',of('TA DA'))+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 11l1.5-5h11L19 11l2 2v6h-3v-2H6v2H3v-6zm2.2 0h9.6L16 8H8zM7 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>','Transportation Cost',of('Transportation'))+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2h14v20H5zm7 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM8 17v2h8v-2z"/></svg>','Visa Processing',of('Visa Processing'))+card('<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z"/></svg>','Insurance',of('Insurance'))+card('<svg viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/></svg>','Ticket Charges / Other',of('Ticket Charges / Other'))+card('<svg viewBox="0 0 24 24"><path d="M7 2v8a2 2 0 0 0 2 2v10h2V12a2 2 0 0 0 2-2V2zm9 0v20h2v-8h2V6a4 4 0 0 0-4-4z"/></svg>','Meals / Arrangement',of('Meals / Arrangement'))+card('<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1 5h2v7h-2zm0 9h2v2h-2z"/></svg>','Review Required',of('Review Required'));
 const paid=R.filter(x=>x.amt>0);
 $('ins').innerHTML=[`Average per booking: PKR ${fmt(paid.length?sum(paid)/paid.length:0)}`,`Cost saving: PKR ${fmt(R.reduce((t,x)=>t+x.save,0))}`,`Payment pending: ${R.filter(x=>/pending/i.test(x.ps)).length}`,`Excluded from PKR total (foreign/text): ${R.filter(x=>x.amt==null&&x.raw).length}`].map(t=>`<div>${t}</div>`).join('');
 $('cnt').textContent=R.length+' of '+D.length+' entries';
-trends();bars('b1',group(R,x=>x.ty==='Other'?'':x.ty),tot);bars('b2',group(R,x=>x.ag),tot);bars('b3',group(R,x=>x.p==='Not specified'?'':x.p),tot);
-$('tbl').innerHTML='<tr><th>Date<th>Passenger<th>Company<th>Head<th>Travel / Sector<th>Agent<th>Amount (PKR)</tr>'+[...R].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,200).map(x=>`<tr><td>${esc(x.d)}<td>${esc(x.p)}<td>${esc(x.co)}<td>${esc(x.ty)}<td>${esc([x.tr,x.sec].filter(Boolean).join(' · '))}<td>${esc(x.ag)}<td>${x.amt!=null?fmt(x.amt):esc(x.raw)}`).join('')}
+trends();bars('b1',group(R,x=>x.ty),tot);bars('b4',group(R,x=>x.ch),tot);bars('b2',group(R,x=>x.ag),tot);bars('b3',group(R,x=>x.p==='Not specified'?'':x.p),tot);
+$('tbl').innerHTML='<tr><th>Date<th>Passenger<th>Company<th>Charged to<th>Head<th>Travel / Sector<th>Agent<th>Amount (PKR)</tr>'+[...R].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,200).map(x=>`<tr><td>${esc(x.d)}<td>${esc(x.p)}<td>${esc(x.co)}<td>${esc(x.ch)}<td>${esc(x.ty)}<td>${esc([x.tr,x.sec].filter(Boolean).join(' · '))}<td>${esc(x.ag)}<td>${x.amt!=null?fmt(x.amt):esc(x.raw)}`).join('')}
 function iso(v){if(v==null||v==='')return'';let t=v instanceof Date?new Date(+v+432e5):new Date(v);return isNaN(t)?'':t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
 function book(wb,label){const a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null}),h=a.findIndex(r=>r.some(v=>s(v)==='Passenger Name'));if(h<0)throw Error('Column headings not found');const ix=COLS.map(c=>a[h].findIndex(v=>s(v)===c));if(ix.includes(-1))throw Error('Column missing: '+COLS[ix.indexOf(-1)]);
-show(a.slice(h+1).map(r=>ix.map((i,k)=>k===5?iso(r[i]):r[i])),label)}
+show(a.slice(h+1).map(r=>ix.map((i,k)=>k===7?iso(r[i]):r[i])),label)}
 function show(rows,label){D=prep(rows);$('st').textContent=label+' · '+D.length+' entries';$('er').style.display='none';filters()}
 const fail=e=>{$('er').textContent='Data could not be loaded: '+e.message;$('er').style.display='block'};
 LISTS.ty=HEADS;
 const csv=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.text()}).then(t=>XLSX.read(t,{type:'string',raw:true}));
 async function load(){$('st').textContent='Loading data from Google Sheet…';
-try{const wb=await csv(LISTS_URL),r=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
-LISTS.co=[...new Set(r.map(x=>s(x.Company)).filter(Boolean).map(company))];
-LISTS.ag=[...new Set(r.map(x=>s(x['Travel Agent'])).filter(Boolean))]}catch(e){}
 try{book(await csv(CSV_URL),'Live Google Sheet')}catch(e){fail(e);$('st').textContent='Data could not be loaded'}}
 load();
 </script></body></html>
